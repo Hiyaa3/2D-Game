@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id              String           @id @default(uuid())
+  deviceId        String           @unique
+  displayName     String?
+  lastCollectedAt DateTime         @default(now())
+  createdAt       DateTime         @default(now())
+  resources       PlayerResource[]
+  upgrades        PlayerUpgrade[]
+}
+
+/// One row per resource a player holds. `key` matches src/config/resources.ts.
+model PlayerResource {
+  playerId String
+  key      String
+  amount   BigInt @default(0)
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, key])
+}
+
+/// One row per upgrade a player has bought. `key` matches src/config/upgrades.ts.
+model PlayerUpgrade {
+  playerId String
+  key      String
+  level    Int    @default(0)
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, key])
+}

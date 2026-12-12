@@ -1,0 +1,36 @@
+# --- Node / server ---
+node_modules/
+dist/
+.env
+*.log
+coverage/
+
+# --- Unity (client/) ---
+client/[Ll]ibrary/
+client/[Tt]emp/
+client/[Oo]bj/
+client/[Bb]uild/
+client/[Bb]uilds/
+client/[Ll]ogs/
+client/[Uu]ser[Ss]ettings/
+client/[Mm]emoryCaptures/
+client/[Rr]ecordings/
+client/*.csproj
+client/*.sln
+client/*.slnx
+client/*.suo
+client/*.user
+client/*.pidb
+client/*.booproj
+client/*.apk
+client/*.aab
+client/*.unitypackage
+client/.vs/
+client/.idea/
+client/.gradle/
+client/crashlytics-buildid.txt
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.vscode/
