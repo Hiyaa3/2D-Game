@@ -24,6 +24,16 @@ npm run dev
 
 Check it: open http://localhost:3000/health and you should see `{"status":"ok","db":"ok",...}`.
 
+## API so far
+
+| Method | Path | Auth | What it does |
+|---|---|---|---|
+| `GET` | `/health` | — | API + database check |
+| `POST` | `/auth/guest` | — | Body `{ "deviceId": "..." }` (8–128 letters, digits, `-`, `_`). Creates the player on first call; returns `{ token, created, player }` |
+| `GET` | `/me` | `Authorization: Bearer <token>` | The logged-in player and their resources |
+
+Errors always look like `{ "error": { "code": "UNAUTHORIZED", "message": "..." } }`. Resource amounts are sent as strings because they can exceed what JSON numbers hold exactly.
+
 ## Server scripts
 
 | Command | What it does |

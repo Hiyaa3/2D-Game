@@ -155,6 +155,7 @@ export const UPGRADES = {
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | `POST` | `/auth/guest` | — | Body `{ deviceId }`. Creates player if new; returns `{ token, player }` |
+| `GET` | `/me` | JWT | Returns the player's id, name, and resources (built in Phase 2) |
 | `GET` | `/state` | JWT | Returns resources, upgrades (level, next cost), income rates, pending idle earnings, server time |
 | `POST` | `/collect` | JWT | Applies idle earnings, resets `lastCollectedAt`, returns state |
 | `POST` | `/upgrades/buy` | JWT | Body `{ key }`. Auto-collects first, validates funds, increments level, returns state |
@@ -177,8 +178,8 @@ Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS
 - **Done when:** `docker compose up -d && npm run dev` serves `/health` and migration applies cleanly.
 
 ### Phase 2 — Guest auth
-- [ ] `@fastify/jwt` plugin + `authenticate` hook
-- [ ] `POST /auth/guest` — upsert player, seed starting resources
+- [x] `@fastify/jwt` plugin + `authenticate` hook
+- [x] `POST /auth/guest` — upsert player, seed starting resources
 - **Done when:** same `deviceId` always returns the same player; protected routes reject missing/invalid tokens.
 
 ### Phase 3 — Idle + upgrades
