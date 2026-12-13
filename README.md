@@ -15,7 +15,7 @@ cd server
 npm install
 cp .env.example .env        # then set your own JWT_SECRET
 
-# 3. Create the database tables
+# 3. Create the database tables (also generates the Prisma client)
 npm run db:migrate
 
 # 4. Run the API (auto-reloads on changes)
@@ -39,7 +39,7 @@ Errors always look like `{ "error": { "code": "UNAUTHORIZED", "message": "..." }
 | Command | What it does |
 |---|---|
 | `npm run dev` | Run the API with auto-reload |
-| `npm test` | Run tests (needs Postgres running) |
+| `npm test` | Run tests (needs Postgres running; regenerates the Prisma client first) |
 | `npm run typecheck` / `npm run lint` | Check types / lint |
 | `npm run build` && `npm start` | Production build and run |
 | `npm run db:migrate` | Apply schema changes and create a migration |

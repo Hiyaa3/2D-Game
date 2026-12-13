@@ -18,6 +18,7 @@ describe("guest auth", () => {
   });
 
   afterAll(async () => {
+    if (!app) return;
     await app.prisma.player.deleteMany({ where: { deviceId: { in: deviceIds } } });
     await app.close();
   });
