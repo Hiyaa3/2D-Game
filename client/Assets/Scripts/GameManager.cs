@@ -18,6 +18,8 @@ namespace IdleGame
         GameState state;
         float syncedAt;
         bool busy;
+        float nextRetryAt;
+        const float RetrySeconds = 5f;
 
         VisualElement resourceBar;
         ScrollView upgradeList;
@@ -47,14 +49,7 @@ namespace IdleGame
             });
         }
 
-        async void Start()
-        {
-            await Run(async () =>
-            {
-                await api.Login();
-                Apply(await api.GetState());
-            });
-        }
+        void Start() => Resync();
 
         void OnApplicationPause(bool paused)
         {
@@ -66,14 +61,25 @@ namespace IdleGame
             if (focused) Resync();
         }
 
+        // Loads state from the server. If nothing has loaded yet (e.g. the server was down
+        // at startup), logs in first; Update() keeps retrying until it succeeds.
         void Resync()
         {
-            if (state != null) _ = Run(async () => Apply(await api.GetState()));
+            nextRetryAt = Time.realtimeSinceStartup + RetrySeconds;
+            _ = Run(async () =>
+            {
+                if (state == null) await api.Login();
+                Apply(await api.GetState());
+            });
         }
 
         void Update()
         {
-            if (state == null) return;
+            if (state == null)
+            {
+                if (!busy && Time.realtimeSinceStartup >= nextRetryAt) Resync();
+                return;
+            }
             // Display only: count pending up from the server's figure, stopping at the offline cap.
             var extra = Math.Max(0, Math.Min((long)(Time.realtimeSinceStartup - syncedAt), state.offlineCapSeconds - state.pending.seconds));
             var gold = Amount.Of(state.pending.amounts, "gold") + Amount.Of(state.incomePerSecond, "gold") * extra;
@@ -161,6 +167,12 @@ namespace IdleGame
             {
                 ShowToast(e.Message, false);
                 Debug.LogWarning($"API {e.Status} {e.Code}: {e.Message}");
+            }
+            catch (Exception e)
+            {
+                // Anything unexpected (bad JSON, a bug in Apply, ...) must not vanish silently.
+                ShowToast("Something went wrong", false);
+                Debug.LogException(e);
             }
             finally
             {
