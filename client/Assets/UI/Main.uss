@@ -26,8 +26,8 @@
 .muted { color: rgb(138, 132, 122); }
 
 /* UI Toolkit shrinks children by default; only the upgrade list may shrink (it scrolls). */
-.column > * { flex-shrink: 0; }
-.column > .upgrades { flex-shrink: 1; }
+.column > *, .panel > * { flex-shrink: 0; }
+.column > .panel, .panel > .list { flex-shrink: 1; flex-grow: 1; }
 
 /* Resource bar */
 
@@ -126,10 +126,12 @@
 
 .btn:hover { background-color: rgb(48, 45, 41); }
 .btn:active { scale: 0.98 0.98; }
+.btn.btn-quiet { color: rgb(239, 233, 222); }
 .btn:disabled { opacity: 1; background-color: rgb(28, 26, 24); color: rgb(138, 132, 122); }
 
-.store > .btn-primary {
-    margin-top: 24px;
+.store > .btn-primary { margin-top: 24px; }
+
+.btn-primary {
     height: 88px;
     border-width: 0;
     background-color: rgb(232, 182, 76);
@@ -148,7 +150,7 @@
     padding: 0;
 }
 
-.upgrades {
+.list {
     flex-grow: 1;
 }
 
@@ -210,7 +212,7 @@
     position: absolute;
     left: 24px;
     right: 24px;
-    bottom: 32px;
+    bottom: 128px;
     padding: 16px 20px;
     border-radius: 12px;
     border-width: 1px;
@@ -228,3 +230,148 @@
 }
 
 .hidden { display: none; }
+
+/* Tabs */
+
+.tabs {
+    flex-direction: row;
+    width: 100%;
+    max-width: 720px;
+    padding: 0 24px 24px 24px;
+    flex-shrink: 0;
+}
+
+.tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 80px;
+    margin: 0 4px;
+    border-width: 1px;
+    border-color: rgba(239, 233, 222, 0.08);
+    border-radius: 12px;
+    background-color: rgb(28, 26, 24);
+    color: rgb(138, 132, 122);
+    font-size: 24px;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+    -unity-font-style: normal;
+    transition-property: background-color;
+    transition-duration: 0.12s;
+}
+
+.tab:hover { background-color: rgb(38, 36, 33); }
+.tab.active { background-color: rgb(38, 36, 33); color: rgb(239, 233, 222); }
+
+/* Battle */
+
+.stage-title {
+    font-size: 56px;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+    margin-bottom: 4px;
+}
+
+.checkpoint {
+    flex-direction: row;
+    margin-top: 16px;
+}
+
+.checkpoint-step {
+    flex-grow: 1;
+    height: 12px;
+    margin-right: 4px;
+    border-radius: 4px;
+    background-color: rgb(38, 36, 33);
+}
+
+.checkpoint-step.done { background-color: rgb(232, 182, 76); }
+.checkpoint-step.boss { flex-grow: 2; margin-right: 0; border-width: 2px; border-color: rgba(232, 182, 76, 0.5); }
+
+/* UI Toolkit has no :first-child, so gutters come from a negative margin on the row. */
+.versus {
+    flex-direction: row;
+    margin: 0 -6px 24px -6px;
+}
+
+.fighter {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 6px;
+}
+
+.fighter > Label { padding: 0; margin: 0; }
+
+.fighter-name {
+    font-size: 28px;
+    white-space: normal;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+.fighter > .fighter-health {
+    font-size: 48px;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+    margin-top: 8px;
+}
+
+.panel .fighter-stats {
+    font-size: 22px;
+    margin: 0 0 16px 0;
+}
+
+.fight-log { margin-top: 24px; }
+.fight-log Label { padding: 0; margin: 0; }
+.fight-log-line { font-size: 22px; margin-top: 8px; }
+
+.hp-fill { width: 100%; background-color: rgb(76, 195, 138); }
+.enemy-fill { background-color: rgb(229, 72, 77); }
+
+/* Gear */
+
+.gear-hero {
+    margin: 0 0 12px 4px;
+    padding: 0;
+}
+
+.slots {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 0 -4px 16px -4px;
+}
+
+.slot {
+    flex-grow: 1;
+    flex-basis: 40%;
+    margin: 0 4px 8px 4px;
+    padding: 16px;
+}
+
+/* An empty slot is an outline, so filled slots read as objects. */
+.slot.slot-empty {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(239, 233, 222, 0.16);
+}
+
+.slot > Label { padding: 0; margin: 0; }
+.slot-name { font-size: 20px; }
+.slot-item { font-size: 24px; margin-top: 4px; -unity-font: url("../Art/Fonts/Roboto-Medium.ttf"); }
+
+.item-row { margin-bottom: 12px; }
+.item-row Label { padding: 0; margin: 0; }
+.item-name { font-size: 26px; -unity-font: url("../Art/Fonts/Roboto-Medium.ttf"); }
+.item-meta { font-size: 22px; margin-top: 4px; }
+
+.item-actions {
+    flex-direction: row;
+    margin: 12px -4px 0 -4px;
+}
+
+.item-actions > .btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 64px;
+    margin: 0 4px;
+}
+
+.rarity-common { color: rgb(239, 233, 222); }
+.rarity-rare { color: rgb(110, 168, 232); }
+.rarity-epic { color: rgb(184, 140, 226); }
+.rarity-legendary { color: rgb(240, 150, 80); }
+.empty { color: rgb(138, 132, 122); }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using IdleGame.Api;
@@ -9,8 +10,9 @@ using UnityEngine.UIElements;
 namespace IdleGame
 {
     // Renders server state. Never decides affordability or adds currency; see CLAUDE.md "Golden rule".
+    // The Battle and Gear tabs live in GameManager.Battle.cs and GameManager.Gear.cs.
     [RequireComponent(typeof(UIDocument))]
-    public class GameManager : MonoBehaviour
+    public partial class GameManager : MonoBehaviour
     {
         [SerializeField] string baseUrl = "http://localhost:3000";
 
@@ -28,11 +30,16 @@ namespace IdleGame
         Button collectButton;
         readonly Dictionary<string, Label> resourceLabels = new();
         IVisualElementScheduledItem toastHide;
+        VisualElement root;
+        static readonly string[] Tabs = { "mine", "battle", "gear" };
 
         void Awake()
         {
             api = new ApiClient(baseUrl);
-            var root = GetComponent<UIDocument>().rootVisualElement;
+            root = GetComponent<UIDocument>().rootVisualElement;
+            foreach (var tab in Tabs) root.Q<Button>("tab-" + tab).clicked += () => ShowTab(tab);
+            InitBattle();
+            InitGear();
             resourceBar = root.Q("resource-bar");
             upgradeList = root.Q<ScrollView>("upgrades");
             pendingLabel = root.Q<Label>("pending");
@@ -80,6 +87,7 @@ namespace IdleGame
                 if (!busy && Time.realtimeSinceStartup >= nextRetryAt) Resync();
                 return;
             }
+            UpdateBattle();
             // Display only: count pending up from the server's figure, stopping at the offline cap.
             var extra = Math.Max(0, Math.Min((long)(Time.realtimeSinceStartup - syncedAt), state.offlineCapSeconds - state.pending.seconds));
             var gold = Amount.Of(state.pending.amounts, "gold") + Amount.Of(state.incomePerSecond, "gold") * extra;
@@ -94,8 +102,12 @@ namespace IdleGame
         // Replaces local state with what the server returned and redraws.
         void Apply(GameState s)
         {
+            var previous = state;
             state = s;
             syncedAt = Time.realtimeSinceStartup;
+            RenderBattle(s);
+            RenderGear(s);
+            if (previous != null && s.combat.stage > previous.combat.stage) ShowClearedToast(previous, s);
 
             foreach (var (key, amount) in s.resources)
             {
@@ -181,6 +193,26 @@ namespace IdleGame
             }
         }
 
+        void ShowTab(string name)
+        {
+            foreach (var tab in Tabs)
+            {
+                root.Q("panel-" + tab).EnableInClassList("hidden", tab != name);
+                root.Q("tab-" + tab).EnableInClassList("active", tab == name);
+            }
+        }
+
+        // Stages also clear on their own between syncs, so say what changed.
+        void ShowClearedToast(GameState before, GameState after)
+        {
+            int from = before.combat.stage + 1, to = after.combat.stage;
+            var text = from == to ? $"Stage {to} cleared" : $"Stages {from}–{to} cleared";
+            var known = new HashSet<string>(before.items.Select(i => i.id));
+            var found = after.items.Where(i => !known.Contains(i.id)).Select(i => $"{i.rarityName} {i.name}").ToList();
+            if (found.Count > 0) text += " · found " + string.Join(", ", found);
+            ShowToast(text, true);
+        }
+
         void ShowToast(string message, bool ok)
         {
             toast.text = message;
@@ -197,6 +229,7 @@ namespace IdleGame
         }
 
         static string Format(BigInteger n) => n.ToString("N0");
+        static string Format(double n) => Math.Floor(n).ToString("N0");
 
         static string Duration(long seconds)
         {

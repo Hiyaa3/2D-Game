@@ -15,9 +15,14 @@ model Player {
   lastCollectedAt DateTime         @default(now())
   /// Seconds of production already in storage; counts toward the offline cap.
   storedSeconds   Int              @default(0)
+  /// Highest stage cleared.
+  stage           Int              @default(0)
+  /// When auto-push progress was last settled; the next normal stage clears secondsPerStage after this.
+  combatAt        DateTime         @default(now())
   createdAt       DateTime         @default(now())
   resources       PlayerResource[]
   upgrades        PlayerUpgrade[]
+  items           PlayerItem[]
 }
 
 /// One row per resource a player holds. `key` matches src/config/resources.ts.
@@ -41,4 +46,22 @@ model PlayerUpgrade {
   player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
 
   @@id([playerId, key])
+}
+
+/// One row per item a player owns. `key` and `rarity` match src/config/items.ts.
+model PlayerItem {
+  id        String   @id @default(uuid())
+  playerId  String
+  key       String
+  rarity    String
+  /// Stat at level 0, rolled when the item dropped. Float so it can outgrow Int.
+  power     Float
+  level     Int      @default(0)
+  /// Equipped slot (src/config/items.ts SLOTS), or null if in the bag.
+  slot      String?
+  createdAt DateTime @default(now())
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, slot])
+  @@index([playerId])
 }

@@ -59,6 +59,99 @@ namespace IdleGame.Api
         public long offlineCapSeconds;
         public Earned pending;
         public List<Upgrade> upgrades;
+        public Stats hero;
+        public Combat combat;
+        public List<Slot> slots;
+        public List<Item> items;
+    }
+
+    // Hero and enemy stats are plain numbers (they can outgrow int, so double).
+    public class Stats
+    {
+        public double attack;
+        public double health;
+    }
+
+    public class Enemy : Stats
+    {
+        public string name;
+    }
+
+    public class Combat
+    {
+        public int stage;
+        public int nextStage;
+        /// "advancing", "boss" or "stuck"
+        public string status;
+        public int bossEvery;
+        public int secondsPerStage;
+        public DateTime? nextClearAt;
+        public List<Enemy> enemies;
+    }
+
+    public class Slot
+    {
+        public string key;
+        public string name;
+        public string type;
+        public string itemId;
+    }
+
+    public class Item
+    {
+        public string id;
+        public string key;
+        public string name;
+        public string type;
+        public string typeName;
+        public string rarity;
+        public string rarityName;
+        public string stat;
+        public string statName;
+        public double value;
+        public int level;
+        public int maxLevel;
+        public string slot;
+        public Cost upgradeCost;
+        public bool canAfford;
+        public Cost sellValue;
+    }
+
+    public class Attack
+    {
+        public int wave;
+        /// "hero" or "enemy"
+        public string by;
+        public double damage;
+        public double heroHealth;
+        public double enemyHealth;
+    }
+
+    public class Fight
+    {
+        public int stage;
+        public bool won;
+        public Stats hero;
+        public List<Enemy> enemies;
+        public List<Attack> attacks;
+    }
+
+    public class Rewards
+    {
+        public string gold;
+        public Item item;
+    }
+
+    public class FightResponse
+    {
+        public Fight fight;
+        public Rewards rewards;
+        public GameState state;
+    }
+
+    public class StateResponse
+    {
+        public GameState state;
     }
 
     public class CollectResponse

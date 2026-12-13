@@ -3,20 +3,67 @@
     <ui:VisualElement name="root" class="screen">
         <ui:VisualElement class="column">
             <ui:VisualElement name="resource-bar" class="resource-bar" />
-            <ui:VisualElement class="card store">
-                <ui:Label text="Uncollected" class="secondary" />
-                <ui:Label name="pending" text="…" class="pending" />
-                <ui:VisualElement class="gauge">
-                    <ui:VisualElement name="gauge-fill" class="gauge-fill" />
+
+            <ui:VisualElement name="panel-mine" class="panel">
+                <ui:VisualElement class="card store">
+                    <ui:Label text="Uncollected" class="secondary" />
+                    <ui:Label name="pending" text="…" class="pending" />
+                    <ui:VisualElement class="gauge">
+                        <ui:VisualElement name="gauge-fill" class="gauge-fill" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="gauge-meta">
+                        <ui:Label name="income" class="secondary" />
+                        <ui:Label name="storage" class="muted" />
+                    </ui:VisualElement>
+                    <ui:Button name="collect" text="Collect" class="btn btn-primary" />
                 </ui:VisualElement>
-                <ui:VisualElement class="gauge-meta">
-                    <ui:Label name="income" class="secondary" />
-                    <ui:Label name="storage" class="muted" />
-                </ui:VisualElement>
-                <ui:Button name="collect" text="Collect" class="btn btn-primary" />
+                <ui:Label text="Upgrades" class="section-label secondary" />
+                <ui:ScrollView name="upgrades" class="list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
             </ui:VisualElement>
-            <ui:Label text="Upgrades" class="section-label secondary" />
-            <ui:ScrollView name="upgrades" class="upgrades" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+
+            <ui:VisualElement name="panel-battle" class="panel hidden">
+                <ui:VisualElement class="card store">
+                    <ui:Label name="stage-title" text="Stage" class="stage-title" />
+                    <ui:Label name="stage-status" class="secondary" />
+                    <ui:VisualElement name="checkpoint" class="checkpoint" />
+                </ui:VisualElement>
+                <ui:VisualElement class="versus">
+                    <ui:VisualElement class="card fighter">
+                        <ui:Label text="Hero" class="fighter-name" />
+                        <ui:Label name="hero-health" class="fighter-health" />
+                        <ui:Label name="hero-stats" class="muted fighter-stats" />
+                        <ui:VisualElement class="gauge hp">
+                            <ui:VisualElement name="hero-hp" class="gauge-fill hp-fill" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="card fighter">
+                        <ui:Label name="enemy-name" class="fighter-name" />
+                        <ui:Label name="enemy-health" class="fighter-health" />
+                        <ui:Label name="enemy-stats" class="muted fighter-stats" />
+                        <ui:VisualElement class="gauge hp">
+                            <ui:VisualElement name="enemy-hp" class="gauge-fill hp-fill enemy-fill" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="fight" text="Fight boss" class="btn btn-primary" />
+                <ui:VisualElement name="fight-log-card" class="card fight-log hidden">
+                    <ui:Label text="Last boss fight" class="secondary" />
+                    <ui:VisualElement name="fight-log" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="panel-gear" class="panel hidden">
+                <ui:Label name="gear-hero" class="secondary gear-hero" />
+                <ui:VisualElement name="slots" class="slots" />
+                <ui:Label text="Bag" class="section-label secondary" />
+                <ui:ScrollView name="bag" class="list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="tabs" class="tabs">
+            <ui:Button name="tab-mine" text="Mine" class="tab active" />
+            <ui:Button name="tab-battle" text="Battle" class="tab" />
+            <ui:Button name="tab-gear" text="Gear" class="tab" />
         </ui:VisualElement>
         <ui:Label name="toast" class="toast hidden" />
     </ui:VisualElement>

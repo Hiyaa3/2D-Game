@@ -8,8 +8,26 @@
  * Only banked resources can be spent. A purchase moves produced → stored at
  * the old rate, so a new upgrade never pays out retroactively. Collect moves
  * everything into banked.
+ *
+ * Combat: normal stages clear automatically over time (auto-push) and bosses
+ * are fought on request. Every action, including GET /state, first settles
+ * auto-push under the lock, so it always works from the current stage.
  */
+import { randomInt } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
+import { COMBAT } from "../config/combat.js";
+import {
+  ITEMS,
+  ITEM_TYPES,
+  ITEM_UPGRADE,
+  RARITIES,
+  SLOTS,
+  SLOT_KEYS,
+  STATS,
+  type ItemKey,
+  type RarityKey,
+  type SlotKey,
+} from "../config/items.js";
 import { RESOURCE_KEYS, type ResourceKey } from "../config/resources.js";
 import {
   UPGRADES,
@@ -28,7 +46,31 @@ import {
   type Earnings,
   type Levels,
 } from "./economy.js";
+import {
+  autoAdvance,
+  enemiesFor,
+  fight,
+  goldFor,
+  heroStats,
+  itemSellValue,
+  itemUpgradeCost,
+  itemValue,
+  rollLoot,
+  slotFor,
+  statOf,
+  statusAfter,
+  type ItemLike,
+  type Rng,
+} from "./combat.js";
 import { ensurePlayerRows, type Db } from "./players.js";
+
+/** Server-side randomness for loot. */
+const serverRng: Rng = () => randomInt(0, 2 ** 48 - 1) / 2 ** 48;
+
+interface Item extends ItemLike {
+  id: string;
+  slot: SlotKey | null;
+}
 
 interface Snapshot {
   lastCollectedAt: Date;
@@ -38,13 +80,17 @@ interface Snapshot {
   /** Uncollected, already locked in. */
   stored: Amounts;
   levels: Levels;
+  /** Highest stage cleared. */
+  stage: number;
+  combatAt: Date;
+  items: Item[];
 }
 
-async function loadSnapshot(db: Db, playerId: string, lock: boolean): Promise<Snapshot> {
-  if (lock) await db.$queryRaw`SELECT id FROM "Player" WHERE id = ${playerId} FOR UPDATE`;
+async function loadSnapshot(db: Db, playerId: string): Promise<Snapshot> {
+  await db.$queryRaw`SELECT id FROM "Player" WHERE id = ${playerId} FOR UPDATE`;
   const player = await db.player.findUniqueOrThrow({
     where: { id: playerId },
-    include: { resources: true, upgrades: true },
+    include: { resources: true, upgrades: true, items: { orderBy: { createdAt: "desc" } } },
   });
 
   const resources = zeroAmounts();
@@ -65,7 +111,84 @@ async function loadSnapshot(db: Db, playerId: string, lock: boolean): Promise<Sn
     resources,
     stored,
     levels,
+    stage: player.stage,
+    combatAt: player.combatAt,
+    // Items whose key, rarity or slot left the config are ignored, not deleted.
+    items: player.items
+      .filter((i) => Object.hasOwn(ITEMS, i.key) && Object.hasOwn(RARITIES, i.rarity))
+      .map((i) => ({
+        id: i.id,
+        key: i.key as ItemKey,
+        rarity: i.rarity as RarityKey,
+        power: i.power,
+        level: i.level,
+        slot: i.slot !== null && Object.hasOwn(SLOTS, i.slot) ? (i.slot as SlotKey) : null,
+      })),
   };
+}
+
+const equippedOf = (snap: Snapshot) => snap.items.filter((i) => i.slot !== null);
+
+function itemJson(item: Item, snap: Snapshot) {
+  const cost = itemUpgradeCost(item);
+  const stat = statOf(item.key);
+  return {
+    id: item.id,
+    key: item.key,
+    name: ITEMS[item.key].name,
+    type: ITEMS[item.key].type,
+    typeName: ITEM_TYPES[ITEMS[item.key].type].name,
+    rarity: item.rarity,
+    rarityName: RARITIES[item.rarity].name,
+    stat,
+    statName: STATS[stat],
+    value: itemValue(item),
+    level: item.level,
+    maxLevel: RARITIES[item.rarity].maxLevel,
+    slot: item.slot,
+    upgradeCost:
+      cost === null ? null : { resource: ITEM_UPGRADE.costResource, amount: cost.toString() },
+    canAfford: cost !== null && snap.resources[ITEM_UPGRADE.costResource] >= cost,
+    sellValue: { resource: ITEM_UPGRADE.costResource, amount: itemSellValue(item).toString() },
+  };
+}
+
+/** Adds a dropped item to the player's bag. */
+async function giveItem(db: Db, playerId: string, snap: Snapshot, drop: Omit<ItemLike, "level">) {
+  const row = await db.playerItem.create({ data: { playerId, ...drop } });
+  const item: Item = { ...drop, id: row.id, level: 0, slot: null };
+  snap.items.unshift(item);
+  return item;
+}
+
+async function addGold(db: Db, playerId: string, snap: Snapshot, amount: bigint) {
+  if (amount === 0n) return;
+  await db.playerResource.update({
+    where: { playerId_key: { playerId, key: "gold" } },
+    data: { amount: { increment: amount } },
+  });
+  snap.resources.gold += amount;
+}
+
+/** Locks the player, loads it, and applies auto-push progress up to `now`. */
+async function lockAndSettle(db: Db, playerId: string, now: Date, rng: Rng): Promise<Snapshot> {
+  const snap = await loadSnapshot(db, playerId);
+  const advance = autoAdvance(snap.stage, snap.combatAt, now, heroStats(equippedOf(snap)));
+
+  for (const stage of advance.cleared) {
+    await addGold(db, playerId, snap, goldFor(stage));
+    const drop = rollLoot(stage, rng);
+    if (drop) await giveItem(db, playerId, snap, drop);
+  }
+  if (advance.stage !== snap.stage || advance.combatAt.getTime() !== snap.combatAt.getTime()) {
+    snap.stage = advance.stage;
+    snap.combatAt = advance.combatAt;
+    await db.player.update({
+      where: { id: playerId },
+      data: { stage: snap.stage, combatAt: snap.combatAt },
+    });
+  }
+  return snap;
 }
 
 const str = (amounts: Amounts) =>
@@ -89,6 +212,23 @@ function pendingOf(snap: Snapshot, now: Date) {
   return { seconds: snap.storedSeconds + fresh.seconds, capped: fresh.capped, amounts };
 }
 
+function combatJson(snap: Snapshot) {
+  const status = statusAfter(snap.stage, heroStats(equippedOf(snap)));
+  const nextClearAt =
+    status === "advancing"
+      ? new Date(snap.combatAt.getTime() + COMBAT.secondsPerStage * 1000).toISOString()
+      : null;
+  return {
+    stage: snap.stage,
+    nextStage: snap.stage + 1,
+    status,
+    bossEvery: COMBAT.bossEvery,
+    secondsPerStage: COMBAT.secondsPerStage,
+    nextClearAt,
+    enemies: enemiesFor(snap.stage + 1),
+  };
+}
+
 /** The full state the Unity client renders from. */
 function buildState(snap: Snapshot, now: Date) {
   const pending = pendingOf(snap, now);
@@ -100,6 +240,15 @@ function buildState(snap: Snapshot, now: Date) {
     incomePerSecond: str(incomePerSecond(snap.levels)),
     offlineCapSeconds: offlineCapSeconds(snap.levels),
     pending: { seconds: pending.seconds, capped: pending.capped, amounts: str(pending.amounts) },
+    hero: heroStats(equippedOf(snap)),
+    combat: combatJson(snap),
+    slots: SLOT_KEYS.map((key) => ({
+      key,
+      name: SLOTS[key].name,
+      type: SLOTS[key].type,
+      itemId: snap.items.find((i) => i.slot === key)?.id ?? null,
+    })),
+    items: snap.items.map((i) => itemJson(i, snap)),
     upgrades: UPGRADE_KEYS.map((key) => {
       const def: UpgradeDefinition = UPGRADES[key];
       const level = snap.levels[key];
@@ -141,15 +290,27 @@ async function storeProducedLocked(db: Db, playerId: string, snap: Snapshot, now
   return fresh;
 }
 
-export async function getState(prisma: PrismaClient, playerId: string, now = new Date()) {
+export async function getState(
+  prisma: PrismaClient,
+  playerId: string,
+  now = new Date(),
+  rng = serverRng,
+) {
   await ensurePlayerRows(prisma, playerId);
-  return buildState(await loadSnapshot(prisma, playerId, false), now);
+  return prisma.$transaction(async (tx) =>
+    buildState(await lockAndSettle(tx, playerId, now, rng), now),
+  );
 }
 
-export async function collect(prisma: PrismaClient, playerId: string, now = new Date()) {
+export async function collect(
+  prisma: PrismaClient,
+  playerId: string,
+  now = new Date(),
+  rng = serverRng,
+) {
   await ensurePlayerRows(prisma, playerId);
   return prisma.$transaction(async (tx) => {
-    const snap = await loadSnapshot(tx, playerId, true);
+    const snap = await lockAndSettle(tx, playerId, now, rng);
     const fresh = await storeProducedLocked(tx, playerId, snap, now);
     const seconds = snap.storedSeconds;
     const earned = { ...snap.stored };
@@ -179,6 +340,7 @@ export async function buyUpgrade(
   playerId: string,
   key: string,
   now = new Date(),
+  rng = serverRng,
 ) {
   if (!Object.hasOwn(UPGRADES, key)) {
     throw new ApiError(400, "UNKNOWN_UPGRADE", `No upgrade called "${key}"`);
@@ -188,7 +350,7 @@ export async function buyUpgrade(
 
   await ensurePlayerRows(prisma, playerId);
   return prisma.$transaction(async (tx) => {
-    const snap = await loadSnapshot(tx, playerId, true);
+    const snap = await lockAndSettle(tx, playerId, now, rng);
 
     const level = snap.levels[upgradeKey];
     const cost = upgradeCost(def, level);
@@ -224,3 +386,137 @@ export async function buyUpgrade(
     };
   });
 }
+
+/** Fights the boss at the current checkpoint. A loss changes nothing. */
+export async function fightBoss(
+  prisma: PrismaClient,
+  playerId: string,
+  now = new Date(),
+  rng = serverRng,
+) {
+  await ensurePlayerRows(prisma, playerId);
+  return prisma.$transaction(async (tx) => {
+    const snap = await lockAndSettle(tx, playerId, now, rng);
+    const stage = snap.stage + 1;
+    const hero = heroStats(equippedOf(snap));
+    if (statusAfter(snap.stage, hero) !== "boss") {
+      throw new ApiError(409, "NOT_AT_BOSS", `Stage ${stage} is not a boss; it clears on its own`);
+    }
+
+    const enemies = enemiesFor(stage);
+    const result = fight(hero, enemies);
+    let gold = 0n;
+    let item: Item | null = null;
+    if (result.won) {
+      gold = goldFor(stage);
+      await addGold(tx, playerId, snap, gold);
+      const drop = rollLoot(stage, rng);
+      if (drop) item = await giveItem(tx, playerId, snap, drop);
+      snap.stage = stage;
+      snap.combatAt = now;
+      await tx.player.update({ where: { id: playerId }, data: { stage, combatAt: now } });
+    }
+
+    return {
+      fight: { stage, won: result.won, hero, enemies, attacks: result.attacks },
+      rewards: {
+        gold: gold.toString(),
+        item: item === null ? null : itemJson(item, snap),
+      },
+      state: buildState(snap, now),
+    };
+  });
+}
+
+/** Runs `action` on one of the player's items under the lock, then returns the new state. */
+async function withItem(
+  prisma: PrismaClient,
+  playerId: string,
+  itemId: string,
+  now: Date,
+  rng: Rng,
+  action: (tx: Db, snap: Snapshot, item: Item) => Promise<void>,
+) {
+  await ensurePlayerRows(prisma, playerId);
+  return prisma.$transaction(async (tx) => {
+    const snap = await lockAndSettle(tx, playerId, now, rng);
+    const item = snap.items.find((i) => i.id === itemId);
+    if (!item) throw new ApiError(404, "ITEM_NOT_FOUND", "You don't have that item");
+    await action(tx, snap, item);
+    return { state: buildState(snap, now) };
+  });
+}
+
+/** Equips an item into a free matching slot, or swaps out the weakest matching one. */
+export const equipItem = (
+  prisma: PrismaClient,
+  playerId: string,
+  itemId: string,
+  now = new Date(),
+  rng = serverRng,
+) =>
+  withItem(prisma, playerId, itemId, now, rng, async (tx, snap, item) => {
+    if (item.slot !== null) return;
+    const slot = slotFor(item.key, Object.fromEntries(equippedOf(snap).map((i) => [i.slot, i])));
+    const current = snap.items.find((i) => i.slot === slot);
+    if (current) {
+      await tx.playerItem.update({ where: { id: current.id }, data: { slot: null } });
+      current.slot = null;
+    }
+    await tx.playerItem.update({ where: { id: item.id }, data: { slot } });
+    item.slot = slot;
+  });
+
+/** Moves an equipped item back to the bag, leaving its slot empty. */
+export const unequipItem = (
+  prisma: PrismaClient,
+  playerId: string,
+  itemId: string,
+  now = new Date(),
+  rng = serverRng,
+) =>
+  withItem(prisma, playerId, itemId, now, rng, async (tx, _snap, item) => {
+    if (item.slot === null) return;
+    await tx.playerItem.update({ where: { id: item.id }, data: { slot: null } });
+    item.slot = null;
+  });
+
+export const upgradeItem = (
+  prisma: PrismaClient,
+  playerId: string,
+  itemId: string,
+  now = new Date(),
+  rng = serverRng,
+) =>
+  withItem(prisma, playerId, itemId, now, rng, async (tx, snap, item) => {
+    const cost = itemUpgradeCost(item);
+    const name = ITEMS[item.key].name;
+    if (cost === null) throw new ApiError(409, "MAX_LEVEL", `${name} is already at its maximum level`);
+    const resource = ITEM_UPGRADE.costResource;
+    if (snap.resources[resource] < cost) {
+      throw new ApiError(
+        409,
+        "INSUFFICIENT_FUNDS",
+        `Upgrading ${name} costs ${cost} ${resource}; you have ${snap.resources[resource]} collected`,
+      );
+    }
+    await addGold(tx, playerId, snap, -cost);
+    await tx.playerItem.update({ where: { id: item.id }, data: { level: { increment: 1 } } });
+    item.level += 1;
+  });
+
+export const sellItem = (
+  prisma: PrismaClient,
+  playerId: string,
+  itemId: string,
+  now = new Date(),
+  rng = serverRng,
+) =>
+  withItem(prisma, playerId, itemId, now, rng, async (tx, snap, item) => {
+    if (item.slot !== null) {
+      throw new ApiError(409, "ITEM_EQUIPPED", "Equip something else in that slot before selling");
+    }
+    await tx.playerItem.delete({ where: { id: item.id } });
+    snap.items.splice(snap.items.indexOf(item), 1);
+    await addGold(tx, playerId, snap, itemSellValue(item));
+  });

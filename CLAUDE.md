@@ -9,7 +9,8 @@ Original game: don't copy names, characters, art, or UI from the games that insp
 
 - Phases 1–3 done: backend scaffold, guest login, idle income + upgrades.
 - Phase 4 (Unity client) done and play-tested: `client/Assets/Scenes/SampleScene.unity`, object `Game` (`GameManager` + `UIDocument`).
-- **Next: Phase 5**, combat and gear.
+- Phase 5 (combat and gear) built: server, tests, and the Unity Battle and Gear tabs (`GameManager.Battle.cs`, `GameManager.Gear.cs`).
+- **Next: Phase 6**, async PvP raids.
 - Later: async PvP raids (6), production (7).
 
 ## Golden rule: the server is the authority
@@ -45,7 +46,7 @@ cd server
 npm install                   # also generates the Prisma client
 npm run db:migrate            # first time, and after pulling schema changes
 npm run dev                   # API at http://localhost:3000
-npm test                      # 29 tests; needs Postgres
+npm test                      # 58 tests; needs Postgres. Stop `npm run dev` first: its pretest `prisma generate` hits EPERM on Windows while the server holds the engine file (or run `npx vitest run`)
 npm run typecheck; npm run lint
 ```
 
@@ -66,10 +67,17 @@ Errors always look like `{ "error": { "code": "...", "message": "..." } }`.
 | GET | `/state` | Bearer | — | `state` (below) |
 | POST | `/collect` | Bearer | — | `{ earned: { seconds, capped, amounts }, state }` |
 | POST | `/upgrades/buy` | Bearer | `{ key }` | `{ upgrade: { key, level, paid }, state }` |
+| POST | `/combat/boss` | Bearer | — | `{ fight: { stage, won, hero, enemies, attacks }, rewards: { gold, item }, state }` |
+| POST | `/items/equip` | Bearer | `{ itemId }` | `{ state }` (server picks the slot: a free matching one, else replaces the weakest) |
+| POST | `/items/unequip` | Bearer | `{ itemId }` | `{ state }` (back to the bag; the slot stays empty) |
+| POST | `/items/upgrade` | Bearer | `{ itemId }` | `{ state }` |
+| POST | `/items/sell` | Bearer | `{ itemId }` | `{ state }` (equipped items can't be sold) |
 
 Auth header: `Authorization: Bearer <token>`. Tokens last 30 days. On any `401`, call `/auth/guest` again with the same `deviceId` and retry once.
 
-Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (400), `UNKNOWN_UPGRADE` (400), `INSUFFICIENT_FUNDS` (409), `MAX_LEVEL` (409), `NOT_FOUND` (404), `INTERNAL` (500).
+Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (400), `UNKNOWN_UPGRADE` (400), `INSUFFICIENT_FUNDS` (409), `MAX_LEVEL` (409), `NOT_AT_BOSS` (409), `ITEM_EQUIPPED` (409), `ITEM_NOT_FOUND` (404), `NOT_FOUND` (404), `INTERNAL` (500).
+
+`state` also has `hero` (`{ attack, health }`), `combat` (`{ stage, nextStage, status, bossEvery, secondsPerStage, nextClearAt, enemies }`, status `advancing` | `boss` | `stuck`), `slots` (`[{ key, name, type, itemId }]`) and `items` (`[{ id, name, rarity, rarityName, stat, value, level, maxLevel, slot, upgradeCost, canAfford, sellValue, … }]`). Hero, enemy and item stats are JSON numbers (doubles), not strings. See `server/src/services/game.ts` `buildState`.
 
 ### `state` shape (real output for a new player)
 
@@ -110,6 +118,14 @@ Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (4
 - A purchase locks in uncollected production at the old rate (it stays uncollected), so a new Gold Mine or Vault level never pays out for time before it was bought.
 - Production flows: produced (from the clock) → stored (`PlayerResource.stored`, `Player.storedSeconds`) → banked (`PlayerResource.amount`). `pending` in `state` = stored + newly produced.
 
+## Combat and gear rules (`server/src/config/combat.ts`, `items.ts`, math in `services/combat.ts`)
+
+- `Player.stage` is the highest stage cleared. Normal stages clear automatically, one per 20 s after `Player.combatAt`, while the hero would win (3 waves, health carries over). Every 10th stage is a boss: auto-push stops until `POST /combat/boss`.
+- If the hero would lose the next normal stage, status is `stuck`. Time spent stuck or waiting at a boss is thrown away (`combatAt` moves to now), so new gear never clears stages retroactively.
+- Every action, including `GET /state`, locks the player and settles auto-push first (`lockAndSettle` in `game.ts`). Combat gold goes straight to banked gold.
+- Fights are deterministic. Only loot is random (server RNG): 35% per normal stage, always from bosses. Rarity has a min/max roll; item power = type base × roll × 1.07^stage, stored in `PlayerItem.power`.
+- 6 slots: weapon, armor, 2 rings, 2 accessories. Items level up with gold (+10% stat per level, max level by rarity) and sell for 2 × power plus half the gold spent upgrading them.
+
 ## Phase 4: Unity client checklist
 
 - [x] `Assets/Scripts/Api/ApiClient.cs`: `UnityWebRequest` + async/await (or coroutines); configurable base URL; JSON via Newtonsoft; bearer token; maps error JSON to a typed exception; on 401 re-auths once and retries
@@ -131,6 +147,6 @@ Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (4
 
 ## Conventions
 
-- **Server:** game math goes in pure functions in `services/economy.ts` with unit tests; routes stay thin. Every mutation runs in a transaction that locks the player row (see `services/game.ts`). New resources and upgrades are config entries, with no migration needed. Run `npm run typecheck`, `npm run lint`, and `npm test` before committing.
+- **Server:** game math goes in pure functions in `services/economy.ts` and `services/combat.ts` with unit tests; routes stay thin. Every mutation runs in a transaction that locks the player row (see `services/game.ts`). New resources and upgrades are config entries, with no migration needed. Run `npm run typecheck`, `npm run lint`, and `npm test` before committing.
 - **Unity:** keep **Force Text** serialization and **Visible Meta Files** on. Always commit `.meta` files with their assets. Never commit `Library/`, `Temp/`, `Logs/`, or `UserSettings/` (already in `.gitignore`).
 - **Git:** small focused commits with clear messages. `git pull` before starting work, because the backend may be updated from another session.

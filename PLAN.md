@@ -200,8 +200,14 @@ Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS
 - [x] Placeholder sprites (coins, gems, mine, vault, buttons, background)
 - **Done when:** playing in the Unity editor against the local server earns, collects, and upgrades end-to-end.
 
-### Phase 5 — Combat & gear (later)
-- Hero stats, gear items (`ItemDefinition` config + `PlayerItem` table), wave/stage progression, loot drops with server-side RNG.
+### Phase 5 — Combat & gear
+- [x] Config: `config/combat.ts` (stages, bosses, scaling, rewards), `config/items.ts` (stats, item types, 6 slots, rarities with min/max rolls, items)
+- [x] `PlayerItem` table; `Player.stage` + `Player.combatAt` (migration `stages_and_gear`)
+- [x] Pure combat math (`services/combat.ts`): enemies, deterministic fights, auto-push, loot rolls, item stats/costs, slot choice; unit tests
+- [x] Auto-push of normal stages over time; boss checkpoint every 10 stages fought with `POST /combat/boss`
+- [x] Gear: drops with rarity rolls, equip (server picks slot), unequip, gold upgrades, sell; route tests
+- [x] Unity: Mine / Battle / Gear tabs; boss fight replays the server's log
+- **Done when:** in Play mode, stages clear on their own, drops appear in Gear, equipping changes hero stats, and a boss can be fought.
 
 ### Phase 6 — Async PvP raids (later)
 - Dungeon layouts (JSON), matchmaking, raid submission + server validation, loot transfer, defense logs.

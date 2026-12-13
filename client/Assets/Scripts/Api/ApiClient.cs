@@ -62,6 +62,11 @@ namespace IdleGame.Api
         public Task<GameState> GetState() => Authed<GameState>("GET", "/state");
         public Task<CollectResponse> Collect() => Authed<CollectResponse>("POST", "/collect");
         public Task<BuyResponse> Buy(string key) => Authed<BuyResponse>("POST", "/upgrades/buy", new { key });
+        public Task<FightResponse> FightBoss() => Authed<FightResponse>("POST", "/combat/boss");
+        public Task<StateResponse> Equip(string itemId) => Authed<StateResponse>("POST", "/items/equip", new { itemId });
+        public Task<StateResponse> Unequip(string itemId) => Authed<StateResponse>("POST", "/items/unequip", new { itemId });
+        public Task<StateResponse> UpgradeItem(string itemId) => Authed<StateResponse>("POST", "/items/upgrade", new { itemId });
+        public Task<StateResponse> SellItem(string itemId) => Authed<StateResponse>("POST", "/items/sell", new { itemId });
 
         async Task<T> Authed<T>(string method, string path, object body = null)
         {
