@@ -1,0 +1,132 @@
+# CLAUDE.md
+
+2D mobile idle game: **Unity client** (`client/`) + **Node.js API** (`server/`) + **PostgreSQL**.
+It mixes idle progression, hero gear upgrades, wave combat, and async PvP dungeon raids. The full plan and phase checklists are in [PLAN.md](PLAN.md). Read it before starting a phase, and tick its boxes when a phase is done.
+
+Original game: don't copy names, characters, art, or UI from the games that inspired it.
+
+## Status
+
+- Phases 1–3 done: backend scaffold, guest login, idle income + upgrades.
+- **Next: Phase 4, the Unity client** (see the checklist below and in PLAN.md).
+- Later: combat and gear (5), async PvP raids (6), production (7).
+
+## Golden rule: the server is the authority
+
+The server owns every number that matters: resources, levels, costs, earnings, time.
+- The client **sends intents** (`collect`, `buy goldMine`) and **renders the `state` the server returns**.
+- The client never decides whether something is affordable, never adds currency on its own, and never trusts the device clock for earnings.
+- Between server calls the client may **animate** values (e.g. count gold up using `incomePerSecond`), but it re-syncs from `GET /state` on launch, on app resume, and after every action.
+- After any mutation, replace local state with the returned `state`. Don't patch it.
+
+## Repo layout
+
+```
+PLAN.md              Build plan and phase checklists
+docker-compose.yml   Postgres 16 for local dev
+server/              Node 22 + TypeScript + Fastify + Prisma 6
+  prisma/schema.prisma        Player, PlayerResource, PlayerUpgrade
+  src/config/resources.ts     Resource definitions (gold, gems)
+  src/config/upgrades.ts      Upgrade definitions (goldMine, vault)
+  src/services/economy.ts     Pure game math (unit-tested)
+  src/services/game.ts        State / collect / buy, with transactions + row locks
+  src/routes/                 health, auth, game
+  test/                       Vitest tests (need Postgres running)
+client/              Unity 6.7 (6000.7.0f1), Universal 2D (URP 2D renderer)
+  Packages/manifest.json      Includes MCP for Unity and Newtonsoft.Json
+```
+
+## Running things (Windows, from the repo root)
+
+```powershell
+docker compose up -d          # Docker Desktop must be open ("Engine running")
+cd server
+npm install                   # also generates the Prisma client
+npm run db:migrate            # first time, or after schema changes
+npm run dev                   # API at http://localhost:3000
+npm test                      # 29 tests; needs Postgres
+npm run typecheck; npm run lint
+```
+
+`server/.env` is not in git. Create it with `Copy-Item .env.example .env`.
+
+**Unity + MCP:** open Unity with `client/` first, then start the server from **Window → MCP for Unity** (status must say Connected). After that, start Claude Code. Claude Code reaches it at `http://127.0.0.1:8080/mcp`.
+
+## API (all JSON)
+
+Errors always look like `{ "error": { "code": "...", "message": "..." } }`.
+**Resource amounts are strings** (they are BigInts on the server). Parse them with `System.Numerics.BigInteger` or `long` in C#, never `int` or `float`.
+
+| Method | Path | Auth | Body | Returns |
+|---|---|---|---|---|
+| GET | `/health` | — | — | `{ status, db, time }` |
+| POST | `/auth/guest` | — | `{ deviceId }`: 8–128 chars of `A-Z a-z 0-9 - _` | `{ token, created, player }` (201 if new, 200 if existing) |
+| GET | `/me` | Bearer | — | `{ player: { id, displayName, createdAt, resources } }` |
+| GET | `/state` | Bearer | — | `state` (below) |
+| POST | `/collect` | Bearer | — | `{ earned: { seconds, capped, amounts }, state }` |
+| POST | `/upgrades/buy` | Bearer | `{ key }` | `{ upgrade: { key, level, paid }, state }` |
+
+Auth header: `Authorization: Bearer <token>`. Tokens last 30 days. On any `401`, call `/auth/guest` again with the same `deviceId` and retry once.
+
+Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (400), `UNKNOWN_UPGRADE` (400), `INSUFFICIENT_FUNDS` (409), `MAX_LEVEL` (409), `NOT_FOUND` (404), `INTERNAL` (500).
+
+### `state` shape (real output for a new player)
+
+```json
+{
+  "serverTime": "2026-12-13T00:25:39.406Z",
+  "lastCollectedAt": "2026-12-13T00:25:39.374Z",
+  "resources": { "gold": "0", "gems": "10" },
+  "incomePerSecond": { "gold": "1", "gems": "0" },
+  "offlineCapSeconds": 28800,
+  "pending": { "seconds": 0, "capped": false, "amounts": { "gold": "0", "gems": "0" } },
+  "upgrades": [
+    {
+      "key": "goldMine", "name": "Gold Mine", "description": "+1 gold per second per level",
+      "level": 1, "maxLevel": null,
+      "nextCost": { "resource": "gold", "amount": "11" }, "canAfford": false
+    },
+    {
+      "key": "vault", "name": "Vault", "description": "+30 minutes of offline earnings per level",
+      "level": 0, "maxLevel": 20,
+      "nextCost": { "resource": "gold", "amount": "100" }, "canAfford": false
+    }
+  ]
+}
+```
+
+- `nextCost` is `null` at max level. `maxLevel` is `null` when there is no limit.
+- Build the upgrade list from `state.upgrades`. Don't hard-code upgrade keys in the client, so new upgrades appear without client changes.
+- Resources are dictionaries keyed by resource key, so new resources also appear automatically.
+
+## Game rules (current numbers, in `server/src/config/upgrades.ts`)
+
+- New player: 0 gold, 10 gems, **Gold Mine level 1** (1 gold/sec).
+- Gold Mine: +1 gold/sec per level; cost `floor(10 × 1.15^level)`; no max.
+- Vault: +30 min offline cap per level; cost `floor(100 × 1.5^level)`; max 20.
+- Offline cap starts at 8 hours. Earnings count whole seconds; leftover fractions carry over.
+- Buying collects pending earnings first. A failed buy changes nothing.
+
+## Phase 4: Unity client checklist
+
+- [ ] `Assets/Scripts/Api/ApiClient.cs`: `UnityWebRequest` + async/await (or coroutines); configurable base URL; JSON via Newtonsoft; bearer token; maps error JSON to a typed exception; on 401 re-auths once and retries
+- [ ] `Assets/Scripts/Api/Dtos.cs`: classes matching the shapes above (amounts as `string`, converted to `BigInteger`)
+- [ ] Device ID: generate a GUID once and store it in `PlayerPrefs` (more stable than `SystemInfo.deviceUniqueIdentifier`); strip characters outside `A-Za-z0-9-_`
+- [ ] `GameManager`: login on start → `GET /state` → render; re-sync on `OnApplicationPause(false)` / focus
+- [ ] Main screen UI (prefer **UI Toolkit**: `.uxml` + `.uss`): resource bar (gold, gems), pending/income display, Collect button, upgrade list generated from `state.upgrades` (name, description, level, cost, Buy button disabled when `!canAfford`)
+- [ ] Display-only ticking: show `resources.gold + incomePerSecond × secondsSinceSync`, capped at `offlineCapSeconds`; never send it to the server
+- [ ] Show server error messages (e.g. a toast for `INSUFFICIENT_FUNDS`)
+- [ ] Placeholder sprites in `Assets/Art/Sprites/` (coin, gem, mine, vault, buttons, background)
+- **Done when:** in Play mode against `npm run dev`, you can log in, watch gold tick, collect, and buy both upgrades, and values match `GET /state`.
+
+### Networking gotchas
+
+- In the Unity Editor the base URL is `http://localhost:3000`.
+- On a phone, `localhost` is the phone itself. Use the PC's LAN IP (e.g. `http://192.168.1.20:3000`) and allow Node through Windows Firewall.
+- Unity blocks plain `http://` on device builds by default. For local testing, set **Project Settings → Player → Other Settings → Allow downloads over HTTP** to "Allowed in development builds". Production will use HTTPS.
+
+## Conventions
+
+- **Server:** game math goes in pure functions in `services/economy.ts` with unit tests; routes stay thin. Every mutation runs in a transaction that locks the player row (see `services/game.ts`). New resources and upgrades are config entries, with no migration needed. Run `npm run typecheck`, `npm run lint`, and `npm test` before committing.
+- **Unity:** keep **Force Text** serialization and **Visible Meta Files** on. Always commit `.meta` files with their assets. Never commit `Library/`, `Temp/`, `Logs/`, or `UserSettings/` (already in `.gitignore`).
+- **Git:** small focused commits with clear messages. `git pull` before starting work, because the backend may be updated from another session.
