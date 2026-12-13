@@ -159,7 +159,7 @@ export const UPGRADES = {
 | `GET` | `/me` | JWT | Returns the player's id, name, and resources (built in Phase 2) |
 | `GET` | `/state` | JWT | Returns resources, upgrades (level, next cost), income rates, pending idle earnings, server time |
 | `POST` | `/collect` | JWT | Applies idle earnings, resets `lastCollectedAt`, returns state |
-| `POST` | `/upgrades/buy` | JWT | Body `{ key }`. Auto-collects first, validates funds, increments level, returns state |
+| `POST` | `/upgrades/buy` | JWT | Body `{ key }`. Spends collected gold only, locks in uncollected production at the old rate, increments level, returns state |
 | `GET` | `/health` | — | Liveness check |
 
 Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS`, `MAX_LEVEL`, `UNKNOWN_UPGRADE`.
@@ -207,6 +207,7 @@ Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS
 - Dungeon layouts (JSON), matchmaking, raid submission + server validation, loot transfer, defense logs.
 
 ### Phase 7 — Production (later)
+- Phone testing: set Player → Other Settings → **Allow downloads over HTTP** to "Allowed in development builds" and point the client at the PC's LAN IP (see CLAUDE.md "Networking gotchas"); production uses HTTPS.
 - Hosting (Render/Railway/Fly + Neon/Supabase), rate limiting, account linking (Google/Apple), IAP receipt validation, analytics.
 
 ---

@@ -46,31 +46,36 @@ export function offlineCapSeconds(levels: Levels): number {
 }
 
 export interface Earnings {
-  /** Seconds that count toward earnings (after the cap). */
+  /** Newly produced seconds since lastCollectedAt that fit under the cap. */
   seconds: number;
-  /** True if the player was away longer than the cap and lost some time. */
+  /** True if storage is full and some elapsed time produced nothing. */
   capped: boolean;
+  /** Newly produced amounts (not including anything already stored). */
   amounts: Amounts;
-  /** What lastCollectedAt should become after collecting. */
+  /** What lastCollectedAt should become once these earnings are stored or banked. */
   nextCollectedAt: Date;
 }
 
 /**
- * Idle earnings between the last collect and `now`.
- * Only whole seconds are paid out; the leftover fraction carries over to the
- * next collect, so rapid collecting never loses income. Time beyond the cap
- * is discarded. A clock that appears to go backwards earns nothing.
+ * Idle production between lastCollectedAt and `now`.
+ *
+ * `storedSeconds` is production already sitting in storage (locked in by an
+ * earlier purchase); it uses up part of the cap. Only whole seconds count;
+ * the leftover fraction carries over. Time beyond the cap is discarded.
+ * A clock that appears to go backwards produces nothing.
  */
 export function computeEarnings(
   lastCollectedAt: Date,
   now: Date,
   income: Amounts,
   capSeconds: number,
+  storedSeconds = 0,
 ): Earnings {
   const elapsedMs = Math.max(0, now.getTime() - lastCollectedAt.getTime());
   const elapsedSeconds = Math.floor(elapsedMs / 1000);
-  const capped = elapsedSeconds > capSeconds;
-  const seconds = Math.min(elapsedSeconds, capSeconds);
+  const room = Math.max(0, capSeconds - storedSeconds);
+  const capped = elapsedSeconds > room;
+  const seconds = Math.min(elapsedSeconds, room);
 
   const amounts = zeroAmounts();
   for (const key of RESOURCE_KEYS) amounts[key] = income[key] * BigInt(seconds);

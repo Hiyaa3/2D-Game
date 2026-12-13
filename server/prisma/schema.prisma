@@ -11,7 +11,10 @@ model Player {
   id              String           @id @default(uuid())
   deviceId        String           @unique
   displayName     String?
+  /// When idle earnings were last added to storage (on collect or purchase).
   lastCollectedAt DateTime         @default(now())
+  /// Seconds of production already in storage; counts toward the offline cap.
+  storedSeconds   Int              @default(0)
   createdAt       DateTime         @default(now())
   resources       PlayerResource[]
   upgrades        PlayerUpgrade[]
@@ -21,7 +24,10 @@ model Player {
 model PlayerResource {
   playerId String
   key      String
+  /// Banked amount: the only amount that can be spent.
   amount   BigInt @default(0)
+  /// Uncollected amount locked in at the old rate when a purchase changed income.
+  stored   BigInt @default(0)
   player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
 
   @@id([playerId, key])

@@ -66,6 +66,16 @@ describe("computeEarnings", () => {
     expect(e.nextCollectedAt).toEqual(at(5_000_000));
   });
 
+  it("counts already-stored seconds toward the cap", () => {
+    const e = computeEarnings(t0, at(1_000_000), goldIncome(1n), 3600, 3500);
+    expect(e.seconds).toBe(100);
+    expect(e.capped).toBe(true);
+
+    const full = computeEarnings(t0, at(5_000), goldIncome(1n), 3600, 3600);
+    expect(full.seconds).toBe(0);
+    expect(full.amounts.gold).toBe(0n);
+  });
+
   it("earns nothing if the clock goes backwards", () => {
     const e = computeEarnings(at(10_000), t0, goldIncome(5n), 3600);
     expect(e.amounts.gold).toBe(0n);

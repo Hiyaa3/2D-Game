@@ -33,7 +33,7 @@ Check it: open http://localhost:3000/health and you should see `{"status":"ok","
 | `GET` | `/me` | Bearer token | The logged-in player and their resources |
 | `GET` | `/state` | Bearer token | Everything the game screen needs: resources, income per second, pending idle earnings, offline cap, and each upgrade's level, next cost, and whether it's affordable |
 | `POST` | `/collect` | Bearer token | Adds pending idle earnings. Returns `{ earned, state }` |
-| `POST` | `/upgrades/buy` | Bearer token | Body `{ "key": "goldMine" }`. Collects first, then buys one level. Returns `{ upgrade, state }`. Errors: `INSUFFICIENT_FUNDS`, `MAX_LEVEL`, `UNKNOWN_UPGRADE` |
+| `POST` | `/upgrades/buy` | Bearer token | Body `{ "key": "goldMine" }`. Buys one level using **collected** gold only (collect first). Returns `{ upgrade, state }`. Errors: `INSUFFICIENT_FUNDS`, `MAX_LEVEL`, `UNKNOWN_UPGRADE` |
 
 Protected routes need the header `Authorization: Bearer <token>`.
 

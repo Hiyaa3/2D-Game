@@ -8,7 +8,7 @@ Original game: don't copy names, characters, art, or UI from the games that insp
 ## Status
 
 - Phases 1–3 done: backend scaffold, guest login, idle income + upgrades.
-- Phase 4 (Unity client) built: `client/Assets/Scenes/SampleScene.unity`, object `Game` (`GameManager` + `UIDocument`).
+- Phase 4 (Unity client) done and play-tested: `client/Assets/Scenes/SampleScene.unity`, object `Game` (`GameManager` + `UIDocument`).
 - **Next: Phase 5**, combat and gear.
 - Later: async PvP raids (6), production (7).
 
@@ -43,7 +43,7 @@ client/              Unity 6.7 (6000.7.0f1), Universal 2D (URP 2D renderer)
 docker compose up -d          # Docker Desktop must be open ("Engine running")
 cd server
 npm install                   # also generates the Prisma client
-npm run db:migrate            # first time, or after schema changes
+npm run db:migrate            # first time, and after pulling schema changes
 npm run dev                   # API at http://localhost:3000
 npm test                      # 29 tests; needs Postgres
 npm run typecheck; npm run lint
@@ -106,7 +106,9 @@ Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (4
 - Gold Mine: +1 gold/sec per level; cost `floor(10 × 1.15^level)`; no max.
 - Vault: +30 min offline cap per level; cost `floor(100 × 1.5^level)`; max 20.
 - Offline cap starts at 8 hours. Earnings count whole seconds; leftover fractions carry over.
-- Buying collects pending earnings first. A failed buy changes nothing.
+- **Only collected (banked) gold can be spent.** Uncollected gold must be collected first; `canAfford` reflects banked gold only. A failed buy changes nothing.
+- A purchase locks in uncollected production at the old rate (it stays uncollected), so a new Gold Mine or Vault level never pays out for time before it was bought.
+- Production flows: produced (from the clock) → stored (`PlayerResource.stored`, `Player.storedSeconds`) → banked (`PlayerResource.amount`). `pending` in `state` = stored + newly produced.
 
 ## Phase 4: Unity client checklist
 
@@ -118,7 +120,8 @@ Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (4
 - [x] Display-only ticking: show `resources.gold + incomePerSecond × secondsSinceSync`, capped at `offlineCapSeconds`; never send it to the server
 - [x] Show server error messages (e.g. a toast for `INSUFFICIENT_FUNDS`)
 - [x] Placeholder sprites in `Assets/Art/Sprites/` (coin, gem, mine, vault, buttons, background)
-- **Done when:** in Play mode against `npm run dev`, you can log in, watch gold tick, collect, and buy both upgrades, and values match `GET /state`.
+- [x] **Done when:** in Play mode against `npm run dev`, you can log in, watch gold tick, collect, and buy both upgrades, and values match `GET /state`. (Verified by the owner.)
+- If the server is down at startup, the client retries every 5 s until it connects.
 
 ### Networking gotchas
 

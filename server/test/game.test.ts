@@ -111,18 +111,78 @@ describe("idle loop: /state, /collect, /upgrades/buy", () => {
     expect(res.statusCode).toBe(200);
     const { upgrade, state } = res.json();
     expect(upgrade).toEqual({ key: "goldMine", level: 2, paid: "11" });
-    expect(Number(state.resources.gold)).toBeGreaterThanOrEqual(39);
-    expect(Number(state.resources.gold)).toBeLessThan(45);
+    expect(state.resources.gold).toBe("39");
     expect(state.incomePerSecond.gold).toBe("2");
   });
 
-  it("uses gold earned up to the moment of buying", async () => {
+  it("only spends collected gold, not uncollected gold", async () => {
     const { id, call } = await newPlayer();
-    await rewind(id, 20); // 0 gold banked, ~20 pending
+    await rewind(id, 500); // 0 collected, ~500 uncollected
 
     const res = await call("POST", "/upgrades/buy", { key: "goldMine" });
-    expect(res.statusCode).toBe(200);
-    expect(res.json().upgrade.level).toBe(2);
+    expect(res.statusCode).toBe(409);
+    expect(res.json().error.code).toBe("INSUFFICIENT_FUNDS");
+
+    // The uncollected gold is still there, and the button shows as unaffordable.
+    const state = (await call("GET", "/state")).json();
+    expect(state.resources.gold).toBe("0");
+    expect(Number(state.pending.amounts.gold)).toBeGreaterThanOrEqual(500);
+    expect(state.upgrades.find((u: { key: string }) => u.key === "goldMine").canAfford).toBe(false);
+
+    // After collecting, it can be bought.
+    await call("POST", "/collect");
+    const bought = await call("POST", "/upgrades/buy", { key: "goldMine" });
+    expect(bought.statusCode).toBe(200);
+  });
+
+  it("keeps uncollected gold uncollected after a purchase", async () => {
+    const { id, call } = await newPlayer();
+    await setGold(id, 11n);
+    await rewind(id, 300);
+
+    const { state } = (await call("POST", "/upgrades/buy", { key: "goldMine" })).json();
+    expect(state.resources.gold).toBe("0");
+    expect(Number(state.pending.amounts.gold)).toBeGreaterThanOrEqual(300);
+    expect(Number(state.pending.amounts.gold)).toBeLessThan(305);
+  });
+
+  it("doesn't pay a new Gold Mine level for time before it was bought", async () => {
+    const { id, call } = await newPlayer();
+    await setGold(id, 11n);
+    await rewind(id, 1000); // 1000 s at 1 gold/s
+
+    await call("POST", "/upgrades/buy", { key: "goldMine" }); // now 2 gold/s
+    const { earned } = (await call("POST", "/collect")).json();
+    // ~1000, not ~2000
+    expect(Number(earned.amounts.gold)).toBeGreaterThanOrEqual(1000);
+    expect(Number(earned.amounts.gold)).toBeLessThan(1005);
+  });
+
+  it("doesn't let a new Vault level refill storage that was already full", async () => {
+    const { id, call } = await newPlayer();
+    await setGold(id, 100n);
+    await rewind(id, 3 * 24 * 3600); // storage full: 8 h
+
+    const bought = (await call("POST", "/upgrades/buy", { key: "vault" })).json();
+    expect(bought.state.offlineCapSeconds).toBe(8 * 3600 + 1800);
+    const { earned } = (await call("POST", "/collect")).json();
+    expect(earned.amounts.gold).toBe(String(8 * 3600));
+  });
+
+  it("counts stored time toward the cap", async () => {
+    const { id, call } = await newPlayer();
+    await setGold(id, 1000n);
+    await rewind(id, 8 * 3600 - 100); // 100 s of room left
+
+    await call("POST", "/upgrades/buy", { key: "goldMine" }); // locks in ~28,700 at 1/s
+    await rewind(id, 1000); // 1000 s more at 2/s, but only ~100 s fits
+    const { earned } = (await call("POST", "/collect")).json();
+    expect(earned.seconds).toBe(8 * 3600);
+    expect(earned.capped).toBe(true);
+    const gold = Number(earned.amounts.gold);
+    // 28,700 at 1/s + 100 at 2/s = 28,900 (±a second of test timing)
+    expect(gold).toBeGreaterThanOrEqual(8 * 3600 + 95);
+    expect(gold).toBeLessThanOrEqual(8 * 3600 + 101);
   });
 
   it("refuses when the player can't afford it, and changes nothing", async () => {
@@ -179,8 +239,7 @@ describe("idle loop: /state, /collect, /upgrades/buy", () => {
 
     const final = (await call("GET", "/state")).json();
     expect(final.upgrades.find((u: { key: string }) => u.key === "vault").level).toBe(1);
-    expect(Number(final.resources.gold)).toBeGreaterThanOrEqual(0);
-    expect(Number(final.resources.gold)).toBeLessThan(10);
+    expect(final.resources.gold).toBe("0");
   });
 
   it("never double-pays when collecting 10 times at once", async () => {
