@@ -8,8 +8,9 @@ Original game: don't copy names, characters, art, or UI from the games that insp
 ## Status
 
 - Phases 1–3 done: backend scaffold, guest login, idle income + upgrades.
-- **Next: Phase 4, the Unity client** (see the checklist below and in PLAN.md).
-- Later: combat and gear (5), async PvP raids (6), production (7).
+- Phase 4 (Unity client) built: `client/Assets/Scenes/SampleScene.unity`, object `Game` (`GameManager` + `UIDocument`).
+- **Next: Phase 5**, combat and gear.
+- Later: async PvP raids (6), production (7).
 
 ## Golden rule: the server is the authority
 
@@ -109,14 +110,14 @@ Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (4
 
 ## Phase 4: Unity client checklist
 
-- [ ] `Assets/Scripts/Api/ApiClient.cs`: `UnityWebRequest` + async/await (or coroutines); configurable base URL; JSON via Newtonsoft; bearer token; maps error JSON to a typed exception; on 401 re-auths once and retries
-- [ ] `Assets/Scripts/Api/Dtos.cs`: classes matching the shapes above (amounts as `string`, converted to `BigInteger`)
-- [ ] Device ID: generate a GUID once and store it in `PlayerPrefs` (more stable than `SystemInfo.deviceUniqueIdentifier`); strip characters outside `A-Za-z0-9-_`
-- [ ] `GameManager`: login on start → `GET /state` → render; re-sync on `OnApplicationPause(false)` / focus
-- [ ] Main screen UI (prefer **UI Toolkit**: `.uxml` + `.uss`): resource bar (gold, gems), pending/income display, Collect button, upgrade list generated from `state.upgrades` (name, description, level, cost, Buy button disabled when `!canAfford`)
-- [ ] Display-only ticking: show `resources.gold + incomePerSecond × secondsSinceSync`, capped at `offlineCapSeconds`; never send it to the server
-- [ ] Show server error messages (e.g. a toast for `INSUFFICIENT_FUNDS`)
-- [ ] Placeholder sprites in `Assets/Art/Sprites/` (coin, gem, mine, vault, buttons, background)
+- [x] `Assets/Scripts/Api/ApiClient.cs`: `UnityWebRequest` + async/await (or coroutines); configurable base URL; JSON via Newtonsoft; bearer token; maps error JSON to a typed exception; on 401 re-auths once and retries
+- [x] `Assets/Scripts/Api/Dtos.cs`: classes matching the shapes above (amounts as `string`, converted to `BigInteger`)
+- [x] Device ID: generate a GUID once and store it in `PlayerPrefs` (more stable than `SystemInfo.deviceUniqueIdentifier`); strip characters outside `A-Za-z0-9-_`
+- [x] `GameManager`: login on start → `GET /state` → render; re-sync on `OnApplicationPause(false)` / focus
+- [x] Main screen UI (prefer **UI Toolkit**: `.uxml` + `.uss`): resource bar (gold, gems), pending/income display, Collect button, upgrade list generated from `state.upgrades` (name, description, level, cost, Buy button disabled when `!canAfford`)
+- [x] Display-only ticking: show `resources.gold + incomePerSecond × secondsSinceSync`, capped at `offlineCapSeconds`; never send it to the server
+- [x] Show server error messages (e.g. a toast for `INSUFFICIENT_FUNDS`)
+- [x] Placeholder sprites in `Assets/Art/Sprites/` (coin, gem, mine, vault, buttons, background)
 - **Done when:** in Play mode against `npm run dev`, you can log in, watch gold tick, collect, and buy both upgrades, and values match `GET /state`.
 
 ### Networking gotchas

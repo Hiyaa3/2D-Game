@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Main.uss" />
+    <ui:VisualElement name="root" class="screen">
+        <ui:VisualElement class="column">
+            <ui:VisualElement name="resource-bar" class="resource-bar" />
+            <ui:VisualElement class="card store">
+                <ui:Label text="Uncollected" class="secondary" />
+                <ui:Label name="pending" text="…" class="pending" />
+                <ui:VisualElement class="gauge">
+                    <ui:VisualElement name="gauge-fill" class="gauge-fill" />
+                </ui:VisualElement>
+                <ui:VisualElement class="gauge-meta">
+                    <ui:Label name="income" class="secondary" />
+                    <ui:Label name="storage" class="muted" />
+                </ui:VisualElement>
+                <ui:Button name="collect" text="Collect" class="btn btn-primary" />
+            </ui:VisualElement>
+            <ui:Label text="Upgrades" class="section-label secondary" />
+            <ui:ScrollView name="upgrades" class="upgrades" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+        </ui:VisualElement>
+        <ui:Label name="toast" class="toast hidden" />
+    </ui:VisualElement>
+</ui:UXML>

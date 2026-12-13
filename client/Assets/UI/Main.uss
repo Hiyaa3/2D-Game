@@ -1,0 +1,230 @@
+/* Lamp-lit mine: warm dark rock neutrals, raw gold as the one accent.
+   Ramp: page #161513, card #1c1a18, raised #262421,
+   text #efe9de / #aaa398 / #8a847a, hairline = primary text at 8%. */
+
+.screen {
+    flex-grow: 1;
+    align-items: center;
+    background-color: rgb(22, 21, 19);
+    background-image: url("../Art/Sprites/background.png");
+    -unity-background-scale-mode: scale-and-crop;
+    color: rgb(239, 233, 222);
+    font-size: 26px;
+    /* The default runtime theme left labels with no font; ship our own. */
+    -unity-font: url("../Art/Fonts/Roboto-Regular.ttf");
+}
+
+.column {
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    max-width: 720px;
+    padding: 32px 24px;
+}
+
+.secondary { color: rgb(170, 163, 152); }
+.muted { color: rgb(138, 132, 122); }
+
+/* UI Toolkit shrinks children by default; only the upgrade list may shrink (it scrolls). */
+.column > * { flex-shrink: 0; }
+.column > .upgrades { flex-shrink: 1; }
+
+/* Resource bar */
+
+.resource-bar {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.resource {
+    flex-direction: row;
+    align-items: center;
+    margin: 0 16px;
+}
+
+.resource-icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 8px;
+}
+
+.res-gold .resource-icon { background-image: url("../Art/Sprites/coin.png"); }
+.res-gems .resource-icon { background-image: url("../Art/Sprites/gem.png"); }
+
+.resource-amount {
+    font-size: 32px;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+/* Surfaces */
+
+.card {
+    background-color: rgb(28, 26, 24);
+    border-width: 1px;
+    border-color: rgba(239, 233, 222, 0.08);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+/* The bright element: uncollected gold and its storage gauge */
+
+.store {
+    padding: 24px;
+    margin-bottom: 32px;
+}
+
+.store > Label { padding: 0; margin: 0; }
+
+.pending {
+    font-size: 64px;
+    color: rgb(232, 182, 76);
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+.store > .pending { margin: 4px 0 16px 0; }
+
+.gauge {
+    height: 8px;
+    border-radius: 4px;
+    background-color: rgb(38, 36, 33);
+    overflow: hidden;
+}
+
+.gauge-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 4px;
+    background-color: rgb(232, 182, 76);
+}
+
+.gauge-meta {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 22px;
+}
+
+.gauge-meta > Label { padding: 0; margin: 0; }
+
+/* Buttons */
+
+.btn {
+    margin: 0;
+    border-width: 1px;
+    border-color: rgba(239, 233, 222, 0.08);
+    border-radius: 12px;
+    background-color: rgb(38, 36, 33);
+    color: rgb(232, 182, 76);
+    font-size: 24px;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+    -unity-font-style: normal;
+    transition-property: background-color, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.btn:hover { background-color: rgb(48, 45, 41); }
+.btn:active { scale: 0.98 0.98; }
+.btn:disabled { opacity: 1; background-color: rgb(28, 26, 24); color: rgb(138, 132, 122); }
+
+.store > .btn-primary {
+    margin-top: 24px;
+    height: 88px;
+    border-width: 0;
+    background-color: rgb(232, 182, 76);
+    color: rgb(31, 23, 9);
+    font-size: 28px;
+}
+
+.btn-primary:hover { background-color: rgb(241, 196, 98); }
+.btn-primary:disabled { background-color: rgb(38, 36, 33); color: rgb(138, 132, 122); }
+
+/* Upgrades */
+
+.section-label {
+    font-size: 24px;
+    margin: 0 0 12px 4px;
+    padding: 0;
+}
+
+.upgrades {
+    flex-grow: 1;
+}
+
+.upgrade-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.upgrade-icon {
+    width: 72px;
+    height: 72px;
+    margin-right: 16px;
+    border-radius: 12px;
+    background-color: rgb(38, 36, 33);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.icon-goldMine { background-image: url("../Art/Sprites/mine.png"); }
+.icon-vault { background-image: url("../Art/Sprites/vault.png"); }
+
+.upgrade-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.upgrade-title {
+    flex-direction: row;
+    align-items: center;
+}
+
+.upgrade-text Label { padding: 0; margin: 0; }
+
+.upgrade-text .upgrade-name {
+    font-size: 28px;
+    margin-right: 12px;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+.upgrade-level {
+    font-size: 22px;
+}
+
+.upgrade-text .upgrade-desc {
+    font-size: 22px;
+    white-space: normal;
+    margin-top: 4px;
+}
+
+.upgrade-buy {
+    height: 72px;
+    min-width: 176px;
+    margin-left: 16px;
+}
+
+/* Toast */
+
+.toast {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 32px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: rgba(229, 72, 77, 0.4);
+    background-color: rgb(46, 27, 26);
+    color: rgb(239, 233, 222);
+    font-size: 24px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.toast.ok {
+    border-color: rgba(232, 182, 76, 0.4);
+    background-color: rgb(43, 36, 22);
+}
+
+.hidden { display: none; }

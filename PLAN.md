@@ -191,13 +191,13 @@ Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS
 - **Done when:** tests pass; buying with insufficient funds fails; rapid parallel buys never overspend.
 
 ### Phase 4 — Unity client
-- [ ] New Unity 2D (URP) project in `client/`
-- [ ] Newtonsoft.Json package
-- [ ] `ApiClient` (UnityWebRequest, base URL config, JWT in PlayerPrefs, error handling)
-- [ ] DTOs matching API responses
-- [ ] Main screen: resource bar, Collect button, upgrade list (name, level, cost, buy button)
-- [ ] Local ticking display between syncs (visual only; re-sync from server on actions/app resume)
-- [ ] Placeholder sprites (coins, gems, mine, vault, buttons, background)
+- [x] New Unity 2D (URP) project in `client/`
+- [x] Newtonsoft.Json package
+- [x] `ApiClient` (UnityWebRequest, base URL config, JWT in PlayerPrefs, error handling)
+- [x] DTOs matching API responses
+- [x] Main screen: resource bar, Collect button, upgrade list (name, level, cost, buy button)
+- [x] Local ticking display between syncs (visual only; re-sync from server on actions/app resume)
+- [x] Placeholder sprites (coins, gems, mine, vault, buttons, background)
 - **Done when:** playing in the Unity editor against the local server earns, collects, and upgrades end-to-end.
 
 ### Phase 5 — Combat & gear (later)

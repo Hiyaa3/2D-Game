@@ -1,0 +1,197 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Threading.Tasks;
+using IdleGame.Api;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace IdleGame
+{
+    // Renders server state. Never decides affordability or adds currency; see CLAUDE.md "Golden rule".
+    [RequireComponent(typeof(UIDocument))]
+    public class GameManager : MonoBehaviour
+    {
+        [SerializeField] string baseUrl = "http://localhost:3000";
+
+        ApiClient api;
+        GameState state;
+        float syncedAt;
+        bool busy;
+
+        VisualElement resourceBar;
+        ScrollView upgradeList;
+        Label pendingLabel, incomeLabel, storageLabel, toast;
+        VisualElement gaugeFill;
+        Button collectButton;
+        readonly Dictionary<string, Label> resourceLabels = new();
+        IVisualElementScheduledItem toastHide;
+
+        void Awake()
+        {
+            api = new ApiClient(baseUrl);
+            var root = GetComponent<UIDocument>().rootVisualElement;
+            resourceBar = root.Q("resource-bar");
+            upgradeList = root.Q<ScrollView>("upgrades");
+            pendingLabel = root.Q<Label>("pending");
+            incomeLabel = root.Q<Label>("income");
+            storageLabel = root.Q<Label>("storage");
+            gaugeFill = root.Q("gauge-fill");
+            toast = root.Q<Label>("toast");
+            collectButton = root.Q<Button>("collect");
+            collectButton.clicked += () => _ = Run(async () =>
+            {
+                var res = await api.Collect();
+                Apply(res.state);
+                ShowToast("+" + Format(Amount.Of(res.earned.amounts, "gold")) + " gold", true);
+            });
+        }
+
+        async void Start()
+        {
+            await Run(async () =>
+            {
+                await api.Login();
+                Apply(await api.GetState());
+            });
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (!paused) Resync();
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (focused) Resync();
+        }
+
+        void Resync()
+        {
+            if (state != null) _ = Run(async () => Apply(await api.GetState()));
+        }
+
+        void Update()
+        {
+            if (state == null) return;
+            // Display only: count pending up from the server's figure, stopping at the offline cap.
+            var extra = Math.Max(0, Math.Min((long)(Time.realtimeSinceStartup - syncedAt), state.offlineCapSeconds - state.pending.seconds));
+            var gold = Amount.Of(state.pending.amounts, "gold") + Amount.Of(state.incomePerSecond, "gold") * extra;
+            pendingLabel.text = Format(gold) + " gold";
+
+            var stored = state.pending.seconds + extra;
+            var full = stored >= state.offlineCapSeconds;
+            gaugeFill.style.width = Length.Percent(state.offlineCapSeconds > 0 ? 100f * stored / state.offlineCapSeconds : 100f);
+            storageLabel.text = full ? "Storage full" : $"{Duration(stored)} of {Duration(state.offlineCapSeconds)}";
+        }
+
+        // Replaces local state with what the server returned and redraws.
+        void Apply(GameState s)
+        {
+            state = s;
+            syncedAt = Time.realtimeSinceStartup;
+
+            foreach (var (key, amount) in s.resources)
+            {
+                if (!resourceLabels.TryGetValue(key, out var label))
+                {
+                    var chip = new VisualElement();
+                    chip.AddToClassList("resource");
+                    chip.AddToClassList("res-" + key);
+                    var icon = new VisualElement();
+                    icon.AddToClassList("resource-icon");
+                    chip.Add(icon);
+                    label = new Label();
+                    label.AddToClassList("resource-amount");
+                    chip.Add(label);
+                    resourceBar.Add(chip);
+                    resourceLabels[key] = label;
+                }
+                label.text = Format(BigInteger.Parse(amount));
+            }
+
+            incomeLabel.text = $"+{Format(Amount.Of(s.incomePerSecond, "gold"))} gold/sec";
+
+            upgradeList.Clear();
+            foreach (var u in s.upgrades)
+            {
+                var card = new VisualElement();
+                card.AddToClassList("card");
+                card.AddToClassList("upgrade-row");
+
+                var icon = new VisualElement();
+                icon.AddToClassList("upgrade-icon");
+                icon.AddToClassList("icon-" + u.key);
+                card.Add(icon);
+
+                var text = new VisualElement();
+                text.AddToClassList("upgrade-text");
+                var title = Styled(new VisualElement(), "upgrade-title");
+                title.Add(Styled(new Label(u.name), "upgrade-name"));
+                var levelText = u.maxLevel.HasValue ? $"Lv {u.level} of {u.maxLevel}" : $"Lv {u.level}";
+                title.Add(Styled(new Label(levelText), "upgrade-level", "muted"));
+                text.Add(title);
+                text.Add(Styled(new Label(u.description), "upgrade-desc", "secondary"));
+                card.Add(text);
+
+                var key = u.key;
+                var buy = new Button(() => _ = Run(async () => Apply((await api.Buy(key)).state)))
+                {
+                    text = u.nextCost == null ? "Maxed" : $"{Format(BigInteger.Parse(u.nextCost.amount))} {u.nextCost.resource}",
+                };
+                buy.SetEnabled(u.canAfford);
+                Styled(buy, "btn", "upgrade-buy");
+                card.Add(buy);
+
+                upgradeList.Add(card);
+            }
+        }
+
+        // Runs one server call at a time and shows any error as a toast.
+        async Task Run(Func<Task> action)
+        {
+            if (busy) return;
+            busy = true;
+            collectButton.SetEnabled(false);
+            try
+            {
+                await action();
+            }
+            catch (ApiException e)
+            {
+                ShowToast(e.Message, false);
+                Debug.LogWarning($"API {e.Status} {e.Code}: {e.Message}");
+            }
+            finally
+            {
+                busy = false;
+                collectButton.SetEnabled(true);
+            }
+        }
+
+        void ShowToast(string message, bool ok)
+        {
+            toast.text = message;
+            toast.EnableInClassList("ok", ok);
+            toast.RemoveFromClassList("hidden");
+            toastHide?.Pause();
+            toastHide = toast.schedule.Execute(() => toast.AddToClassList("hidden")).StartingIn(2500);
+        }
+
+        static T Styled<T>(T e, params string[] classes) where T : VisualElement
+        {
+            foreach (var c in classes) e.AddToClassList(c);
+            return e;
+        }
+
+        static string Format(BigInteger n) => n.ToString("N0");
+
+        static string Duration(long seconds)
+        {
+            var t = TimeSpan.FromSeconds(seconds);
+            if (t.TotalHours >= 1) return t.Minutes == 0 ? $"{(int)t.TotalHours} h" : $"{(int)t.TotalHours} h {t.Minutes} m";
+            if (t.TotalMinutes >= 1) return $"{t.Minutes} m";
+            return $"{t.Seconds} s";
+        }
+    }
+}
