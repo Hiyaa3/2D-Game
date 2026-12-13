@@ -120,6 +120,7 @@ export const RESOURCES = {
 export const UPGRADES = {
   goldMine: {
     name: "Gold Mine",
+    startingLevel: 1,       // new players start with one mine (1 gold/sec)
     costResource: "gold",
     baseCost: 10,           // cost(level) = baseCost * costGrowth^level
     costGrowth: 1.15,
@@ -183,10 +184,10 @@ Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS
 - **Done when:** same `deviceId` always returns the same player; protected routes reject missing/invalid tokens.
 
 ### Phase 3 — Idle + upgrades
-- [ ] Config files from §5
-- [ ] Pure game-logic service (cost, income, earnings) with unit tests
-- [ ] `GET /state`, `POST /collect`, `POST /upgrades/buy` with transactions + row lock
-- [ ] Route tests (Vitest + Fastify `inject`)
+- [x] Config files from §5
+- [x] Pure game-logic service (cost, income, earnings) with unit tests
+- [x] `GET /state`, `POST /collect`, `POST /upgrades/buy` with transactions + row lock
+- [x] Route tests (Vitest + Fastify `inject`)
 - **Done when:** tests pass; buying with insufficient funds fails; rapid parallel buys never overspend.
 
 ### Phase 4 — Unity client

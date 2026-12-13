@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { TOKEN_TTL } from "../config/env.js";
 import { bigintToString } from "../lib/serialize.js";
-import { ensureResourceRows, findOrCreateGuest, getProfile } from "../services/players.js";
+import { ensurePlayerRows, findOrCreateGuest, getProfile } from "../services/players.js";
 
 export async function authRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: { deviceId: string } }>(
@@ -21,7 +21,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     },
     async (req, reply) => {
       const { player, created } = await findOrCreateGuest(app.prisma, req.body.deviceId);
-      await ensureResourceRows(app.prisma, player.id);
+      await ensurePlayerRows(app.prisma, player.id);
       const token = app.jwt.sign({ sub: player.id }, { expiresIn: TOKEN_TTL });
       const profile = await getProfile(app.prisma, player.id);
       return reply

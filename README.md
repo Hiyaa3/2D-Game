@@ -30,9 +30,22 @@ Check it: open http://localhost:3000/health and you should see `{"status":"ok","
 |---|---|---|---|
 | `GET` | `/health` | — | API + database check |
 | `POST` | `/auth/guest` | — | Body `{ "deviceId": "..." }` (8–128 letters, digits, `-`, `_`). Creates the player on first call; returns `{ token, created, player }` |
-| `GET` | `/me` | `Authorization: Bearer <token>` | The logged-in player and their resources |
+| `GET` | `/me` | Bearer token | The logged-in player and their resources |
+| `GET` | `/state` | Bearer token | Everything the game screen needs: resources, income per second, pending idle earnings, offline cap, and each upgrade's level, next cost, and whether it's affordable |
+| `POST` | `/collect` | Bearer token | Adds pending idle earnings. Returns `{ earned, state }` |
+| `POST` | `/upgrades/buy` | Bearer token | Body `{ "key": "goldMine" }`. Collects first, then buys one level. Returns `{ upgrade, state }`. Errors: `INSUFFICIENT_FUNDS`, `MAX_LEVEL`, `UNKNOWN_UPGRADE` |
+
+Protected routes need the header `Authorization: Bearer <token>`.
 
 Errors always look like `{ "error": { "code": "UNAUTHORIZED", "message": "..." } }`. Resource amounts are sent as strings because they can exceed what JSON numbers hold exactly.
+
+## Tuning the game
+
+- **Resources:** `server/src/config/resources.ts`
+- **Upgrades** (cost, growth, starting level, max level, effect): `server/src/config/upgrades.ts`
+- **Base offline cap** (8 hours): `BASE_OFFLINE_CAP_SECONDS` in the same file
+
+Adding an entry needs no database migration. Existing players get new resources and upgrades at their starting values automatically.
 
 ## Server scripts
 
