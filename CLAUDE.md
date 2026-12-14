@@ -46,7 +46,9 @@ cd server
 npm install                   # also generates the Prisma client
 npm run db:migrate            # first time, and after pulling schema changes
 npm run dev                   # API at http://localhost:3000
-npm test                      # 58 tests; needs Postgres. Stop `npm run dev` first: its pretest `prisma generate` hits EPERM on Windows while the server holds the engine file (or run `npx vitest run`)
+npm test                      # 58 tests; needs Postgres. Works while `npm run dev` is running
+# After pulling a schema change: stop `npm run dev`, then `npm run db:migrate` (it regenerates the
+# Prisma client; on Windows that fails with EPERM while the server holds the engine file)
 npm run typecheck; npm run lint
 ```
 

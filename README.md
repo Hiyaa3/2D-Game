@@ -52,7 +52,7 @@ Adding an entry needs no database migration. Existing players get new resources 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Run the API with auto-reload |
-| `npm test` | Run tests (needs Postgres running; regenerates the Prisma client first) |
+| `npm test` | Run tests (needs Postgres running) |
 | `npm run typecheck` / `npm run lint` | Check types / lint |
 | `npm run build` && `npm start` | Production build and run |
 | `npm run db:migrate` | Apply schema changes and create a migration |
