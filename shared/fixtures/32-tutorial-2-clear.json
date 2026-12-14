@@ -1,0 +1,152 @@
+{
+  "name": "tutorial-2-clear",
+  "description": "npc/tutorial-2 (parrying: a Rivet Gun on the lane-14 step, damage 12, under a solid ceiling so a jump cannot clear a rivet there). Two normal parries on lane 14 (pressed at 233 and 276), the rest are climbs. Full clear. (With jumps only the best clear takes one 12-damage hit.)",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "tutorial-2",
+        "rows": [
+          "############",
+          "###......###",
+          "###.....####",
+          "###======###",
+          "####.....###",
+          "###======###",
+          "###.....####",
+          "###======###",
+          "####.....###",
+          "###======###",
+          "###.....####",
+          "###========#",
+          "####.......#",
+          "########===#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 7,
+      "y": 2
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 9,
+        "y": 14,
+        "facing": -1,
+        "offset": 32,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 20261213,
+  "maxHealth": 156,
+  "inputs": [
+    {
+      "tick": 79,
+      "action": 1
+    },
+    {
+      "tick": 101,
+      "action": 1
+    },
+    {
+      "tick": 169,
+      "action": 1
+    },
+    {
+      "tick": 199,
+      "action": 1
+    },
+    {
+      "tick": 233,
+      "action": 2
+    },
+    {
+      "tick": 276,
+      "action": 2
+    },
+    {
+      "tick": 294,
+      "action": 1
+    },
+    {
+      "tick": 319,
+      "action": 1
+    },
+    {
+      "tick": 366,
+      "action": 1
+    },
+    {
+      "tick": 386,
+      "action": 1
+    },
+    {
+      "tick": 423,
+      "action": 1
+    },
+    {
+      "tick": 443,
+      "action": 1
+    },
+    {
+      "tick": 486,
+      "action": 1
+    },
+    {
+      "tick": 507,
+      "action": 1
+    },
+    {
+      "tick": 548,
+      "action": 1
+    },
+    {
+      "tick": 567,
+      "action": 1
+    },
+    {
+      "tick": 607,
+      "action": 1
+    },
+    {
+      "tick": 628,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 156,
+    "endTick": 668,
+    "tier": "full",
+    "checksums": [
+      2350806961,
+      3938999439,
+      2606454235,
+      723163241,
+      1458200634,
+      2842151368,
+      807579466,
+      372324617,
+      2713833395,
+      3642626991,
+      3810180337
+    ]
+  }
+}

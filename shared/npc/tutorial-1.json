@@ -1,0 +1,10 @@
+{
+  "simVersion": 3,
+  "rooms": ["tutorial-1"],
+  "start": { "room": 0, "x": 10, "y": 18, "facing": -1 },
+  "exit": { "room": 0, "x": 4, "y": 2 },
+  "traps": [
+    { "type": "rebarSpikes", "room": 0, "x": 5, "y": 16, "facing": 1, "offset": 0 },
+    { "type": "oreStamper", "room": 0, "x": 5, "y": 12, "facing": 1, "offset": 109 }
+  ]
+}

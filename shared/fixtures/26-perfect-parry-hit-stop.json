@@ -1,0 +1,87 @@
+{
+  "name": "perfect-parry-hit-stop",
+  "description": "Range room, Rivet Gun A on the right wall (offset 26) and Rivet Gun B on the left wall at (1,15) facing right (offset 9, row 15, never reaches the raider). Parry at 50, perfect parry at 57: hit-stop for ticks 58-61 freezes the raider, both guns and all projectiles; the checksum after 59 is taken mid hit-stop (HitStop 2). A jump pressed at 59 is buffered through the hit-stop and fires at 62.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 26,
+        "damage": 12
+      },
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 1,
+        "y": 15,
+        "facing": 1,
+        "offset": 9,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 50,
+      "action": 2
+    },
+    {
+      "tick": 59,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 92,
+    "tier": "full",
+    "checksums": [
+      30037454
+    ]
+  }
+}

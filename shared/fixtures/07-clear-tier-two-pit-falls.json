@@ -1,0 +1,145 @@
+{
+  "name": "clear-tier-two-pit-falls",
+  "description": "maxHealth 40: two pit falls at ticks 29 and 38 (-10 each), then a clean route: 20 left = 50%, clear tier.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "shaft-1",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#######_####"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 8
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 6,
+        "y": 12,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 5,
+        "y": 10,
+        "facing": 1,
+        "offset": 10,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 7,
+  "maxHealth": 40,
+  "inputs": [
+    {
+      "tick": 43,
+      "action": 1
+    },
+    {
+      "tick": 86,
+      "action": 1
+    },
+    {
+      "tick": 106,
+      "action": 1
+    },
+    {
+      "tick": 148,
+      "action": 1
+    },
+    {
+      "tick": 186,
+      "action": 1
+    },
+    {
+      "tick": 206,
+      "action": 1
+    },
+    {
+      "tick": 287,
+      "action": 1
+    },
+    {
+      "tick": 307,
+      "action": 1
+    },
+    {
+      "tick": 388,
+      "action": 1
+    },
+    {
+      "tick": 408,
+      "action": 1
+    },
+    {
+      "tick": 489,
+      "action": 1
+    },
+    {
+      "tick": 509,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 20,
+    "endTick": 603,
+    "tier": "clear",
+    "checksums": [
+      3652456224,
+      2550876025,
+      825039898,
+      2100787884,
+      3129922302,
+      2077909354,
+      3619943727,
+      3081433311,
+      332317139,
+      754291278
+    ]
+  }
+}

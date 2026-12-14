@@ -58,12 +58,30 @@
                 <ui:Label text="Bag" class="section-label secondary" />
                 <ui:ScrollView name="bag" class="list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
             </ui:VisualElement>
+
+            <ui:VisualElement name="panel-raids" class="panel hidden">
+                <ui:VisualElement class="card store">
+                    <ui:Label text="Torches" class="secondary" />
+                    <ui:Label name="torches" text="…" class="pending" />
+                    <ui:VisualElement name="torch-pips" class="checkpoint torch-pips" />
+                    <ui:VisualElement class="gauge-meta">
+                        <ui:Label name="torch-next" class="secondary" />
+                        <ui:Label name="glimmerite" class="muted" />
+                    </ui:VisualElement>
+                    <ui:Button name="raid-start" text="Raid a rival shaft · 1 torch" class="btn btn-primary" />
+                </ui:VisualElement>
+                <ui:Label text="How raids work" class="section-label secondary" />
+                <ui:VisualElement class="card">
+                    <ui:Label text="Your prospector runs on their own. Tap the left half of the screen to jump spikes, stampers and steam, and the right half to parry rivets and nails. The more health you bring to the exit, the bigger the haul." class="secondary raid-explain" />
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="tabs" class="tabs">
             <ui:Button name="tab-mine" text="Mine" class="tab active" />
             <ui:Button name="tab-battle" text="Battle" class="tab" />
             <ui:Button name="tab-gear" text="Gear" class="tab" />
+            <ui:Button name="tab-raids" text="Raids" class="tab" />
         </ui:VisualElement>
         <ui:Label name="toast" class="toast hidden" />
     </ui:VisualElement>

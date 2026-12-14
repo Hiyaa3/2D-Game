@@ -1,0 +1,78 @@
+{
+  "name": "parry-normal-rivet",
+  "description": "Range room (one lane, start (1,18) facing right, exit (9,18)), Rivet Gun on the right wall at (10,18) facing left, damage 12, offset 0. Parry at 30 plants the raider for the 8-tick stance (30-37); the rivet first overlaps at 33 with 5 stance ticks left: normal parry, rivet destroyed, stance runs to its end, then cooldown 10. The next rivet is parried the same way (press 74, parried 75). No damage; 2 x 8 planted ticks delay the exit to tick 96.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 0,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": 2
+    },
+    {
+      "tick": 74,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 96,
+    "tier": "full",
+    "checksums": [
+      2778571063
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "name": "cooldown-press-p17-refused-p18-accepted",
+  "description": "Range room (one lane, start (1,18) facing right, exit (9,18)), Rivet Gun on the right wall at (10,18) facing left, damage 12, offset 0. Normal parry from the press at 30 (parried at 33, stance 30-37, cooldown 38-47). A press at 47 (P+17) is refused, a press at 48 (P+18) starts a stance; nothing reaches it, so it ends mistimed at 56 and the next rivet hits at 77 (-12).",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 0,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": 2
+    },
+    {
+      "tick": 47,
+      "action": 2
+    },
+    {
+      "tick": 48,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 88,
+    "endTick": 96,
+    "tier": "full",
+    "checksums": [
+      1632064727
+    ]
+  }
+}

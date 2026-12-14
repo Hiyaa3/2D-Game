@@ -1,0 +1,144 @@
+{
+  "name": "exit-tick-hit-lethal",
+  "description": "Same variant with maxHealth 20: the hit on the exit tick (585) takes health to 0 before the exit check, so the raid fails by health.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "shaft-1",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#######_####"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 8
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 6,
+        "y": 12,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 8,
+        "y": 8,
+        "facing": 1,
+        "offset": 58,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 20261213,
+  "maxHealth": 20,
+  "inputs": [
+    {
+      "tick": 28,
+      "action": 1
+    },
+    {
+      "tick": 68,
+      "action": 1
+    },
+    {
+      "tick": 88,
+      "action": 1
+    },
+    {
+      "tick": 133,
+      "action": 1
+    },
+    {
+      "tick": 169,
+      "action": 1
+    },
+    {
+      "tick": 189,
+      "action": 1
+    },
+    {
+      "tick": 270,
+      "action": 1
+    },
+    {
+      "tick": 290,
+      "action": 1
+    },
+    {
+      "tick": 371,
+      "action": 1
+    },
+    {
+      "tick": 391,
+      "action": 1
+    },
+    {
+      "tick": 472,
+      "action": 1
+    },
+    {
+      "tick": 492,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "failed",
+    "reason": "health",
+    "remainingHealth": 0,
+    "endTick": 586,
+    "tier": "failed",
+    "checksums": [
+      3733843279,
+      741759933,
+      2750948991,
+      1279247700,
+      4174998569,
+      805669492,
+      3250434818,
+      3925794250,
+      122611114
+    ]
+  }
+}

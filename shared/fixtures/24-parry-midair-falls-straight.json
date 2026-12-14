@@ -1,0 +1,68 @@
+{
+  "name": "parry-midair-falls-straight",
+  "description": "Range room with no traps. Jump at 5, parry at 12 near the top of the arc: during the 8-tick stance (12-19) vx is 0 and the raider drops straight down at x 595; the stance ends mistimed at 20 and the raider runs on through recovery while still falling, landing at 29. Exit at 88 instead of 80.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": []
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 5,
+      "action": 1
+    },
+    {
+      "tick": 12,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 88,
+    "tier": "full",
+    "checksums": [
+      3602755827
+    ]
+  }
+}

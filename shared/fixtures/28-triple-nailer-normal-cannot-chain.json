@@ -1,0 +1,83 @@
+{
+  "name": "triple-nailer-normal-cannot-chain",
+  "description": "Same as triple-nailer-perfect-chain, but the second parry is pressed early (83): nail 1 perfect at 72, nail 2 only a normal parry at 85, so the stance runs to 90 and cooldown 10 follows (91-100). A parry pressed at 95 is refused and the third nail hits at 95 (-10). (An exhaustive search over parry presses here: any normal parry on nail 1 or 2 costs a hit; only the last nail may be a normal parry.)",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 3,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 112,
+        "damage": 10
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 66,
+      "action": 2
+    },
+    {
+      "tick": 83,
+      "action": 2
+    },
+    {
+      "tick": 95,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 90,
+    "endTick": 126,
+    "tier": "full",
+    "checksums": [
+      94172717,
+      3871788345
+    ]
+  }
+}

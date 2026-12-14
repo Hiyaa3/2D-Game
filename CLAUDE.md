@@ -10,7 +10,7 @@ Original game: don't copy names, characters, art, or UI from the games that insp
 - Phases 1–3 done: backend scaffold, guest login, idle income + upgrades.
 - Phase 4 (Unity client) done and play-tested: `client/Assets/Scenes/SampleScene.unity`, object `Game` (`GameManager` + `UIDocument`).
 - Phase 5 (combat and gear) built: server, tests, and the Unity Battle and Gear tabs (`GameManager.Battle.cs`, `GameManager.Gear.cs`).
-- **Next: Phase 6**, dungeon raids. Design approved in [PHASE6.md](PHASE6.md) (decisions in §0 and §11). Start with slice 6.1. **The game is portrait-only.**
+- **Next: Phase 6**, dungeon raids. Design approved in [PHASE6.md](PHASE6.md) (decisions in §0 and §11). Slices 6.1 (NPC raids, Torches, shared sim in `shared/`, see `shared/README.md`) and 6.2 (parry, projectile traps, tutorial raids) done; next is 6.3. **The game is portrait-only.**
 - Later: async PvP raids (6), production (7).
 
 ## Golden rule: the server is the authority
@@ -46,7 +46,7 @@ cd server
 npm install                   # also generates the Prisma client
 npm run db:migrate            # first time, and after pulling schema changes
 npm run dev                   # API at http://localhost:3000
-npm test                      # 58 tests; needs Postgres. Works while `npm run dev` is running
+npm test                      # 108 tests (needs `npm run sim:build` once, for sim-cli); needs Postgres. Works while `npm run dev` is running
 # After pulling a schema change: stop `npm run dev`, then `npm run db:migrate` (it regenerates the
 # Prisma client; on Windows that fails with EPERM while the server holds the engine file)
 npm run typecheck; npm run lint
@@ -74,10 +74,12 @@ Errors always look like `{ "error": { "code": "...", "message": "..." } }`.
 | POST | `/items/unequip` | Bearer | `{ itemId }` | `{ state }` (back to the bag; the slot stays empty) |
 | POST | `/items/upgrade` | Bearer | `{ itemId }` | `{ state }` |
 | POST | `/items/sell` | Bearer | `{ itemId }` | `{ state }` (equipped items can't be sold) |
+| POST | `/raids/start` | Bearer | — | `{ raid: { id, kind, defender: { name, defenseLevel }, tutorial, snapshot, seed, maxHealth, expiresAt, stakes }, state }` (costs 1 torch; NPC dungeons get a handle generated from the seed and `defenseLevel` = trap level; the first 3 raids are tutorials, `tutorial` = `{ step, total }` or `null`; `state.raids.tutorial` is the same) |
+| POST | `/raids/:id/finish` | Bearer | `{ inputs: [{tick, action}], checksums }` (action 1 jump, 2 parry) | `{ result: { defender, outcome, reason, tier, pct, remainingHealth, maxHealth, endTick, rewards, checksumMismatchTick }, state }` (server replays; retry-safe) |
 
 Auth header: `Authorization: Bearer <token>`. Tokens last 30 days. On any `401`, call `/auth/guest` again with the same `deviceId` and retry once.
 
-Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (400), `UNKNOWN_UPGRADE` (400), `INSUFFICIENT_FUNDS` (409), `MAX_LEVEL` (409), `NOT_AT_BOSS` (409), `ITEM_EQUIPPED` (409), `ITEM_NOT_FOUND` (404), `NOT_FOUND` (404), `INTERNAL` (500).
+Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (400), `UNKNOWN_UPGRADE` (400), `INSUFFICIENT_FUNDS` (409), `MAX_LEVEL` (409), `NOT_AT_BOSS` (409), `ITEM_EQUIPPED` (409), `ITEM_NOT_FOUND` (404), `NOT_FOUND` (404), `NO_TORCHES` (409), `RAID_ACTIVE` (409), `REPLAY_REJECTED` (409), `RAID_NOT_FOUND` (404), `BUSY` (503), `INTERNAL` (500).
 
 `state` also has `hero` (`{ attack, health }`), `combat` (`{ stage, nextStage, status, bossEvery, secondsPerStage, nextClearAt, enemies }`, status `advancing` | `boss` | `stuck`), `slots` (`[{ key, name, type, itemId }]`) and `items` (`[{ id, name, rarity, rarityName, stat, value, level, maxLevel, slot, upgradeCost, canAfford, sellValue, … }]`). Hero, enemy and item stats are JSON numbers (doubles), not strings. See `server/src/services/game.ts` `buildState`.
 

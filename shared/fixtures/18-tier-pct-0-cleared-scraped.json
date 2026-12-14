@@ -1,0 +1,140 @@
+{
+  "name": "tier-pct-0-cleared-scraped",
+  "description": "Variant: spike damage 155, maxHealth 156, one spike hit: 1 health left, pct truncates to 0, but the raid is cleared, so the tier is scraped (not failed).",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "shaft-1",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#######_####"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 8
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 155
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 6,
+        "y": 12,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 5,
+        "y": 10,
+        "facing": 1,
+        "offset": 10,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 21,
+  "maxHealth": 156,
+  "inputs": [
+    {
+      "tick": 28,
+      "action": 1
+    },
+    {
+      "tick": 68,
+      "action": 1
+    },
+    {
+      "tick": 88,
+      "action": 1
+    },
+    {
+      "tick": 169,
+      "action": 1
+    },
+    {
+      "tick": 189,
+      "action": 1
+    },
+    {
+      "tick": 270,
+      "action": 1
+    },
+    {
+      "tick": 290,
+      "action": 1
+    },
+    {
+      "tick": 371,
+      "action": 1
+    },
+    {
+      "tick": 391,
+      "action": 1
+    },
+    {
+      "tick": 472,
+      "action": 1
+    },
+    {
+      "tick": 492,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 1,
+    "endTick": 586,
+    "tier": "scraped",
+    "checksums": [
+      1738768783,
+      3906471723,
+      2501446680,
+      214039883,
+      2927966618,
+      3661000071,
+      3089087095,
+      300179791,
+      1111664383
+    ]
+  }
+}

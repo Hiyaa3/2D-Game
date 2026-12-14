@@ -1,0 +1,148 @@
+{
+  "name": "solid-ceiling-head-bump",
+  "description": "Variant: solid tiles at (4,6) and (5,6) above the F lane. An extra jump at tick 530 bumps the head on them at tick 536 (y snaps to 1792, vy 0); the run still clears with no damage.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "shaft-1",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#...##.....#",
+          "#..........#",
+          "#..........#",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#######_####"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 8
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 6,
+        "y": 12,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 5,
+        "y": 10,
+        "facing": 1,
+        "offset": 10,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 31,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 28,
+      "action": 1
+    },
+    {
+      "tick": 68,
+      "action": 1
+    },
+    {
+      "tick": 88,
+      "action": 1
+    },
+    {
+      "tick": 133,
+      "action": 1
+    },
+    {
+      "tick": 169,
+      "action": 1
+    },
+    {
+      "tick": 189,
+      "action": 1
+    },
+    {
+      "tick": 270,
+      "action": 1
+    },
+    {
+      "tick": 290,
+      "action": 1
+    },
+    {
+      "tick": 371,
+      "action": 1
+    },
+    {
+      "tick": 391,
+      "action": 1
+    },
+    {
+      "tick": 472,
+      "action": 1
+    },
+    {
+      "tick": 492,
+      "action": 1
+    },
+    {
+      "tick": 530,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 586,
+    "tier": "full",
+    "checksums": [
+      3864357131,
+      2888957623,
+      3170688155,
+      1096663026,
+      1404338481,
+      3992693630,
+      79408066,
+      1965626510,
+      210758403
+    ]
+  }
+}

@@ -51,6 +51,8 @@
 
 .res-gold .resource-icon { background-image: url("../Art/Sprites/coin.png"); }
 .res-gems .resource-icon { background-image: url("../Art/Sprites/gem.png"); }
+.res-torches .resource-icon { background-image: url("../Art/Sprites/torch.png"); }
+.res-glimmerite .resource-icon { background-image: url("../Art/Sprites/glimmerite.png"); }
 
 .resource-amount {
     font-size: 32px;
@@ -375,3 +377,9 @@
 .rarity-epic { color: rgb(184, 140, 226); }
 .rarity-legendary { color: rgb(240, 150, 80); }
 .empty { color: rgb(138, 132, 122); }
+
+/* Raids */
+
+.torch-pips { margin: 0 0 4px 0; }
+.card > .raid-explain { padding: 0; margin: 0; font-size: 22px; white-space: normal; }
+

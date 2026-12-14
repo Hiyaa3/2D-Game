@@ -63,6 +63,94 @@ namespace IdleGame.Api
         public Combat combat;
         public List<Slot> slots;
         public List<Item> items;
+        public RaidsInfo raids;
+    }
+
+    // ---- Raids (PHASE6.md slice 6.1) ----
+
+    public class RaidsInfo
+    {
+        public int maxTorches;
+        public long torchRegenSeconds;
+        public DateTime? nextTorchAt;
+        public string activeRaidId;
+        /// The next tutorial raid (slice 6.2); null once all of them are cleared.
+        public RaidTutorial tutorial;
+    }
+
+    public class RaidTutorial
+    {
+        public int step;
+        public int total;
+    }
+
+    public class RaidStakes
+    {
+        public string gold;
+        public string glimmerite;
+    }
+
+    public class StartedRaid
+    {
+        public string id;
+        public string kind;
+        /// The contract snapshot (shared/README.md); Newtonsoft maps it straight onto RaidSim's public fields.
+        public RaidSim.Snapshot snapshot;
+        public uint seed;
+        public int maxHealth;
+        public DateTime expiresAt;
+        public RaidStakes stakes;
+        /// Set when this raid is a tutorial (slice 6.2). Never shown to the player.
+        public RaidTutorial tutorial;
+        /// Whose shaft is being raided; may be missing from older servers.
+        public RaidDefender defender;
+    }
+
+    public class RaidDefender
+    {
+        public string name;
+        public int defenseLevel;
+    }
+
+    public class RaidStartResponse
+    {
+        public StartedRaid raid;
+        public GameState state;
+    }
+
+    public class RaidInputEvent
+    {
+        public int tick;
+        public int action;
+    }
+
+    public class RaidFinishBody
+    {
+        public List<RaidInputEvent> inputs;
+        public List<uint> checksums;
+    }
+
+    public class RaidResult
+    {
+        /// "cleared" or "failed"
+        public string outcome;
+        /// "exit", "health", "time" or "expired" (then remainingHealth and endTick are null)
+        public string reason;
+        /// "full", "clear", "scraped" or "failed"
+        public string tier;
+        public int pct;
+        public int? remainingHealth;
+        public int maxHealth;
+        public int? endTick;
+        public RaidStakes rewards;
+        public int? checksumMismatchTick;
+        public RaidDefender defender;
+    }
+
+    public class RaidFinishResponse
+    {
+        public RaidResult result;
+        public GameState state;
     }
 
     // Hero and enemy stats are plain numbers (they can outgrow int, so double).

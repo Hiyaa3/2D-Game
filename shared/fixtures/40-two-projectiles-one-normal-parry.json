@@ -1,0 +1,83 @@
+{
+  "name": "two-projectiles-one-normal-parry",
+  "description": "Range room, start (3,18) facing right, Rivet Guns on both walls (right offset 0, left offset 52). Parry at 23: a rivet from each side first overlaps the planted raider at 26, and the one parry check destroys both (normal, 5 ticks left). No damage.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 3,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 0,
+        "damage": 12
+      },
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 1,
+        "y": 18,
+        "facing": 1,
+        "offset": 52,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 23,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 67,
+    "tier": "full",
+    "checksums": [
+      4074764040
+    ]
+  }
+}

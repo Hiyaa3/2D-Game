@@ -32,7 +32,7 @@ describe("guest auth", () => {
     const body = res.json();
     expect(body.created).toBe(true);
     expect(typeof body.token).toBe("string");
-    expect(body.player.resources).toEqual({ gems: "10", gold: "0" });
+    expect(body.player.resources).toEqual({ gems: "10", gold: "0", glimmerite: "0", torches: "5" });
   });
 
   it("returns the same player for the same device", async () => {

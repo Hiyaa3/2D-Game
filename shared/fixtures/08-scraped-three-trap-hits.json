@@ -1,0 +1,148 @@
+{
+  "name": "scraped-three-trap-hits",
+  "description": "maxHealth 70: three trap hits of 20 (spikes from below through the one-way plank at tick 49, spikes on the B lane at tick 136, the steam vent from below at tick 250): 10 left = 14%, scraped tier.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "shaft-1",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#######_####"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 8
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 6,
+        "y": 12,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 5,
+        "y": 10,
+        "facing": 1,
+        "offset": 10,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 9,
+  "maxHealth": 70,
+  "inputs": [
+    {
+      "tick": 18,
+      "action": 1
+    },
+    {
+      "tick": 43,
+      "action": 1
+    },
+    {
+      "tick": 68,
+      "action": 1
+    },
+    {
+      "tick": 88,
+      "action": 1
+    },
+    {
+      "tick": 180,
+      "action": 1
+    },
+    {
+      "tick": 203,
+      "action": 1
+    },
+    {
+      "tick": 244,
+      "action": 1
+    },
+    {
+      "tick": 270,
+      "action": 1
+    },
+    {
+      "tick": 299,
+      "action": 1
+    },
+    {
+      "tick": 371,
+      "action": 1
+    },
+    {
+      "tick": 398,
+      "action": 1
+    },
+    {
+      "tick": 472,
+      "action": 1
+    },
+    {
+      "tick": 492,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 10,
+    "endTick": 586,
+    "tier": "scraped",
+    "checksums": [
+      2440199759,
+      2359117889,
+      150973638,
+      958503168,
+      3012883535,
+      3752209056,
+      116027852,
+      21290120,
+      61012970
+    ]
+  }
+}

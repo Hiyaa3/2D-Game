@@ -1,0 +1,144 @@
+{
+  "name": "pit-fall-then-clear",
+  "description": "Jumps late at the pit and falls in at tick 29 (-25 of 100), respawns on (8,18), then clears without further damage: 75 left, full tier.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "shaft-1",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#######_####"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 8
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 6,
+        "y": 12,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 5,
+        "y": 10,
+        "facing": 1,
+        "offset": 10,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 3,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 37,
+      "action": 1
+    },
+    {
+      "tick": 77,
+      "action": 1
+    },
+    {
+      "tick": 97,
+      "action": 1
+    },
+    {
+      "tick": 139,
+      "action": 1
+    },
+    {
+      "tick": 177,
+      "action": 1
+    },
+    {
+      "tick": 197,
+      "action": 1
+    },
+    {
+      "tick": 278,
+      "action": 1
+    },
+    {
+      "tick": 298,
+      "action": 1
+    },
+    {
+      "tick": 379,
+      "action": 1
+    },
+    {
+      "tick": 399,
+      "action": 1
+    },
+    {
+      "tick": 480,
+      "action": 1
+    },
+    {
+      "tick": 500,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 75,
+    "endTick": 594,
+    "tier": "full",
+    "checksums": [
+      1410794187,
+      535634504,
+      326992979,
+      3875988318,
+      2599130866,
+      2890049321,
+      3199697239,
+      2406198326,
+      3829324219
+    ]
+  }
+}

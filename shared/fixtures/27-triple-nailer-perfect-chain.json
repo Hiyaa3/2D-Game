@@ -1,0 +1,83 @@
+{
+  "name": "triple-nailer-perfect-chain",
+  "description": "Range room, start (3,18) facing left (turns at the left wall), Triple Nailer on the right wall at (10,18), offset 112, damage 10. Nails spawn at 47, 59 and 71. Parries at 66, 80 and 95 are perfect at 72, 87 and 101 (each press soon after the 4-tick hit-stop): all three nails deflected. No damage.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 3,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 112,
+        "damage": 10
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 66,
+      "action": 2
+    },
+    {
+      "tick": 80,
+      "action": 2
+    },
+    {
+      "tick": 95,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 141,
+    "tier": "full",
+    "checksums": [
+      94172717,
+      1690044556
+    ]
+  }
+}

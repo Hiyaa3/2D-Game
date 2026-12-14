@@ -12,10 +12,14 @@
  * Combat: normal stages clear automatically over time (auto-push) and bosses
  * are fought on request. Every action, including GET /state, first settles
  * auto-push under the lock, so it always works from the current stage.
+ *
+ * Raids: the same settle step regenerates torches and expires a raid that ran
+ * past its deadline (src/services/raidActions.ts has the raid endpoints).
  */
 import { randomInt } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { COMBAT } from "../config/combat.js";
+import { RAIDS, tutorialProgress } from "../config/raids.js";
 import {
   ITEMS,
   ITEM_TYPES,
@@ -63,6 +67,7 @@ import {
   type Rng,
 } from "./combat.js";
 import { ensurePlayerRows, type Db } from "./players.js";
+import { nextTorchAt, settleTorches } from "./raids.js";
 
 /** Server-side randomness for loot. */
 const serverRng: Rng = () => randomInt(0, 2 ** 48 - 1) / 2 ** 48;
@@ -72,7 +77,7 @@ interface Item extends ItemLike {
   slot: SlotKey | null;
 }
 
-interface Snapshot {
+export interface Snapshot {
   lastCollectedAt: Date;
   storedSeconds: number;
   /** Banked (spendable). */
@@ -84,6 +89,13 @@ interface Snapshot {
   stage: number;
   combatAt: Date;
   items: Item[];
+  /** Torch regeneration clock (the torch count itself is resources.torches). */
+  torchesAt: Date;
+  dungeonNumber: number;
+  /** Tutorial raids cleared so far (RAIDS.npc.tutorialKeys). */
+  tutorialsCleared: number;
+  /** The player's unexpired active raid, if any. */
+  activeRaidId: string | null;
 }
 
 async function loadSnapshot(db: Db, playerId: string): Promise<Snapshot> {
@@ -113,6 +125,10 @@ async function loadSnapshot(db: Db, playerId: string): Promise<Snapshot> {
     levels,
     stage: player.stage,
     combatAt: player.combatAt,
+    torchesAt: player.torchesAt,
+    dungeonNumber: player.dungeonNumber,
+    tutorialsCleared: player.tutorialsCleared,
+    activeRaidId: null,
     // Items whose key, rarity or slot left the config are ignored, not deleted.
     items: player.items
       .filter((i) => Object.hasOwn(ITEMS, i.key) && Object.hasOwn(RARITIES, i.rarity))
@@ -127,7 +143,7 @@ async function loadSnapshot(db: Db, playerId: string): Promise<Snapshot> {
   };
 }
 
-const equippedOf = (snap: Snapshot) => snap.items.filter((i) => i.slot !== null);
+export const equippedOf = (snap: Snapshot) => snap.items.filter((i) => i.slot !== null);
 
 function itemJson(item: Item, snap: Snapshot) {
   const cost = itemUpgradeCost(item);
@@ -161,18 +177,117 @@ async function giveItem(db: Db, playerId: string, snap: Snapshot, drop: Omit<Ite
   return item;
 }
 
-async function addGold(db: Db, playerId: string, snap: Snapshot, amount: bigint) {
+/** Adds `amount` (may be negative) to a banked resource. Caller must hold the lock. */
+export async function addResource(
+  db: Db,
+  playerId: string,
+  snap: Snapshot,
+  key: ResourceKey,
+  amount: bigint,
+) {
   if (amount === 0n) return;
   await db.playerResource.update({
-    where: { playerId_key: { playerId, key: "gold" } },
+    where: { playerId_key: { playerId, key } },
     data: { amount: { increment: amount } },
   });
-  snap.resources.gold += amount;
+  snap.resources[key] += amount;
 }
 
-/** Locks the player, loads it, and applies auto-push progress up to `now`. */
-async function lockAndSettle(db: Db, playerId: string, now: Date, rng: Rng): Promise<Snapshot> {
+const addGold = (db: Db, playerId: string, snap: Snapshot, amount: bigint) =>
+  addResource(db, playerId, snap, "gold", amount);
+
+// A type, not an interface, so it fits Prisma's JSON input type.
+export type Defender = {
+  name: string;
+  defenseLevel: number;
+};
+
+/** The defender of a stored raid, as shown in start and finish responses. */
+export const defenderOf = (raid: { defenderName: string; defenseLevel: number }): Defender => ({
+  name: raid.defenderName,
+  defenseLevel: raid.defenseLevel,
+});
+
+/** The failed result stored for a raid that ran past its deadline. */
+export function expiredRaidResult(maxHealth: number, defender: Defender) {
+  return {
+    defender,
+    outcome: "failed",
+    reason: "expired",
+    tier: "failed",
+    pct: 0,
+    remainingHealth: null,
+    maxHealth,
+    endTick: null,
+    rewards: { gold: "0", glimmerite: "0" },
+    checksumMismatchTick: null,
+  };
+}
+
+/**
+ * Regenerates torches up to `now` and expires the player's active raid if it was
+ * overdue at `expiryNow`, or was made for another simulation version (the
+ * current sim can't replay it). Caller must hold the lock.
+ */
+async function settleRaidsLocked(
+  db: Db,
+  playerId: string,
+  snap: Snapshot,
+  now: Date,
+  expiryNow: Date,
+) {
+  const torches = settleTorches(
+    { torches: snap.resources.torches, torchesAt: snap.torchesAt },
+    now,
+  );
+  if (torches.torches !== snap.resources.torches) {
+    await addResource(db, playerId, snap, "torches", torches.torches - snap.resources.torches);
+  }
+  if (torches.torchesAt.getTime() !== snap.torchesAt.getTime()) {
+    snap.torchesAt = torches.torchesAt;
+    await db.player.update({ where: { id: playerId }, data: { torchesAt: snap.torchesAt } });
+  }
+
+  const active = await db.raid.findFirst({
+    where: { attackerId: playerId, status: "active" },
+    select: {
+      id: true,
+      expiresAt: true,
+      raiderMaxHealth: true,
+      simVersion: true,
+      defenderName: true,
+      defenseLevel: true,
+    },
+  });
+  if (active && (expiryNow > active.expiresAt || active.simVersion < RAIDS.simVersion)) {
+    await db.raid.update({
+      where: { id: active.id },
+      data: {
+        status: "expired",
+        rewardTier: "failed",
+        result: expiredRaidResult(active.raiderMaxHealth, defenderOf(active)),
+      },
+    });
+    snap.activeRaidId = null;
+  } else {
+    snap.activeRaidId = active?.id ?? null;
+  }
+}
+
+/**
+ * Locks the player, loads it, and applies auto-push progress, torches and raid
+ * expiry up to `now`. A raid finish passes its arrival time as `expiryNow`, so a
+ * slow replay can't push a run that arrived in time past its deadline.
+ */
+export async function lockAndSettle(
+  db: Db,
+  playerId: string,
+  now: Date,
+  rng: Rng = serverRng,
+  expiryNow: Date = now,
+): Promise<Snapshot> {
   const snap = await loadSnapshot(db, playerId);
+  await settleRaidsLocked(db, playerId, snap, now, expiryNow);
   const advance = autoAdvance(snap.stage, snap.combatAt, now, heroStats(equippedOf(snap)));
 
   for (const stage of advance.cleared) {
@@ -230,7 +345,7 @@ function combatJson(snap: Snapshot) {
 }
 
 /** The full state the Unity client renders from. */
-function buildState(snap: Snapshot, now: Date) {
+export function buildState(snap: Snapshot, now: Date) {
   const pending = pendingOf(snap, now);
 
   return {
@@ -264,6 +379,17 @@ function buildState(snap: Snapshot, now: Date) {
         canAfford: cost !== null && snap.resources[def.costResource] >= cost,
       };
     }),
+    raids: {
+      maxTorches: RAIDS.maxTorches,
+      torchRegenSeconds: RAIDS.torchRegenSeconds,
+      nextTorchAt:
+        nextTorchAt({
+          torches: snap.resources.torches,
+          torchesAt: snap.torchesAt,
+        })?.toISOString() ?? null,
+      activeRaidId: snap.activeRaidId,
+      tutorial: tutorialProgress(snap.tutorialsCleared),
+    },
   };
 }
 
@@ -491,7 +617,8 @@ export const upgradeItem = (
   withItem(prisma, playerId, itemId, now, rng, async (tx, snap, item) => {
     const cost = itemUpgradeCost(item);
     const name = ITEMS[item.key].name;
-    if (cost === null) throw new ApiError(409, "MAX_LEVEL", `${name} is already at its maximum level`);
+    if (cost === null)
+      throw new ApiError(409, "MAX_LEVEL", `${name} is already at its maximum level`);
     const resource = ITEM_UPGRADE.costResource;
     if (snap.resources[resource] < cost) {
       throw new ApiError(

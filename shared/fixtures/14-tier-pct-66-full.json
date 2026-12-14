@@ -1,0 +1,140 @@
+{
+  "name": "tier-pct-66-full",
+  "description": "Variant: spike damage 34. No jump over the spikes (one hit at tick 136), otherwise the direct route: 66 of 100 = 66%, full tier.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "shaft-1",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#######_####"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 8
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 34
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 6,
+        "y": 12,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 5,
+        "y": 10,
+        "facing": 1,
+        "offset": 10,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 21,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 28,
+      "action": 1
+    },
+    {
+      "tick": 68,
+      "action": 1
+    },
+    {
+      "tick": 88,
+      "action": 1
+    },
+    {
+      "tick": 169,
+      "action": 1
+    },
+    {
+      "tick": 189,
+      "action": 1
+    },
+    {
+      "tick": 270,
+      "action": 1
+    },
+    {
+      "tick": 290,
+      "action": 1
+    },
+    {
+      "tick": 371,
+      "action": 1
+    },
+    {
+      "tick": 391,
+      "action": 1
+    },
+    {
+      "tick": 472,
+      "action": 1
+    },
+    {
+      "tick": 492,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 66,
+    "endTick": 586,
+    "tier": "full",
+    "checksums": [
+      1813199511,
+      3395999411,
+      1577865995,
+      1108502200,
+      978113033,
+      3581740596,
+      1915636516,
+      1833772988,
+      3948761708
+    ]
+  }
+}

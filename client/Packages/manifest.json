@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.idlegame.raidsim": "file:../../shared/RaidSim",
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.0.0",
     "com.unity.2d.animation": "17.0.4",
     "com.unity.2d.aseprite": "7.0.2",

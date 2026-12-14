@@ -1,0 +1,78 @@
+{
+  "name": "invulnerable-destroys-rivet",
+  "description": "Range room, start (2,18) facing right, Rivet Gun A on the right wall (offset 6) and Rivet Gun B on the left wall at (1,18) facing right (offset 52). Rivet B hits from behind at 20 (-12, invulnerable through 64). Rivet A first overlaps at 64 with 2 invulnerable ticks left: destroyed without damage. It would still overlap at 66, after the invulnerability, so keeping it alive would cost another 12. No inputs.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 2,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 6,
+        "damage": 12
+      },
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 1,
+        "y": 18,
+        "facing": 1,
+        "offset": 52,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 88,
+    "endTick": 70,
+    "tier": "full",
+    "checksums": [
+      3563696294
+    ]
+  }
+}

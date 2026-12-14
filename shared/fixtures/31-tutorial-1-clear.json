@@ -1,0 +1,156 @@
+{
+  "name": "tutorial-1-clear",
+  "description": "npc/tutorial-1 (jumping: Rebar Spikes on lane 16, Ore Stamper on lane 12) with level-1 damage (20). Jumps only: 16 climbs plus one jump over the spikes; at this pace the stamper is idle when the raider passes. Full clear.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "tutorial-1",
+        "rows": [
+          "############",
+          "###......###",
+          "####.....###",
+          "###======###",
+          "###.....####",
+          "###======###",
+          "####.....###",
+          "###======###",
+          "###.....####",
+          "###======###",
+          "####.....###",
+          "#========###",
+          "#.......####",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 4,
+      "y": 2
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 5,
+        "y": 12,
+        "facing": 1,
+        "offset": 109,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 20261213,
+  "maxHealth": 156,
+  "inputs": [
+    {
+      "tick": 68,
+      "action": 1
+    },
+    {
+      "tick": 99,
+      "action": 1
+    },
+    {
+      "tick": 131,
+      "action": 1
+    },
+    {
+      "tick": 169,
+      "action": 1
+    },
+    {
+      "tick": 192,
+      "action": 1
+    },
+    {
+      "tick": 270,
+      "action": 1
+    },
+    {
+      "tick": 303,
+      "action": 1
+    },
+    {
+      "tick": 350,
+      "action": 1
+    },
+    {
+      "tick": 380,
+      "action": 1
+    },
+    {
+      "tick": 419,
+      "action": 1
+    },
+    {
+      "tick": 438,
+      "action": 1
+    },
+    {
+      "tick": 477,
+      "action": 1
+    },
+    {
+      "tick": 496,
+      "action": 1
+    },
+    {
+      "tick": 523,
+      "action": 1
+    },
+    {
+      "tick": 554,
+      "action": 1
+    },
+    {
+      "tick": 581,
+      "action": 1
+    },
+    {
+      "tick": 607,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 156,
+    "endTick": 652,
+    "tier": "full",
+    "checksums": [
+      4260099286,
+      635374526,
+      1500891780,
+      1463329945,
+      3807747148,
+      224860810,
+      3236044246,
+      2782914198,
+      1983281402,
+      1185882431
+    ]
+  }
+}

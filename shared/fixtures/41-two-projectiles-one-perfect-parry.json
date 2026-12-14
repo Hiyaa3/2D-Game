@@ -1,0 +1,83 @@
+{
+  "name": "two-projectiles-one-perfect-parry",
+  "description": "Range room, start (3,18) facing right, Rivet Guns on both walls (right offset 0, left offset 50). Parry at 21: both rivets first overlap at 27 with 2 ticks left: both are deflected and both guns are stunned, one hit-stop. No damage.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 3,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 0,
+        "damage": 12
+      },
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 1,
+        "y": 18,
+        "facing": 1,
+        "offset": 50,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 21,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 70,
+    "tier": "full",
+    "checksums": [
+      1087555359
+    ]
+  }
+}

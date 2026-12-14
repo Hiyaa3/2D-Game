@@ -1,0 +1,204 @@
+{
+  "name": "projectile-cap-32",
+  "description": "Range room with 16 Triple Nailers on the left wall, rows 2-17, facing right, offset 120 (none can reach the raider on row 18). Their bursts overlap, the live count reaches 32 at tick 51 and stays capped, so most third nails are skipped; the checksum after tick 59 holds exactly 32 projectiles. No inputs.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 2,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 3,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 4,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 5,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 6,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 7,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 8,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 9,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 10,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 11,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 12,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 13,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 14,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 15,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 16,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 1,
+        "y": 17,
+        "facing": 1,
+        "offset": 120,
+        "damage": 10
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 80,
+    "tier": "full",
+    "checksums": [
+      1686582925
+    ]
+  }
+}

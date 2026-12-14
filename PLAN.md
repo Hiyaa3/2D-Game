@@ -211,6 +211,8 @@ Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS
 
 ### Phase 6 — Dungeon raids
 - Full design: [PHASE6.md](PHASE6.md) (approved v3; all questions answered). Ships in slices 6.1–6.6.
+- [x] 6.1: shared deterministic sim (`shared/RaidSim`, 20 fixtures), sim-cli replay on the server, `/raids/start` + `/raids/:id/finish` vs the NPC dungeon, Torches, Unity Raid scene + Raids tab, portrait lock
+- [x] 6.2: parry (stance, perfect parry with stun and hit-stop, mistimed recovery), Rivet Gun and Triple Nailer, tutorial raids 1–3 as a player's first three raids (43 fixtures)
 
 ### Phase 7 — Production (later)
 - Phone testing: set Player → Other Settings → **Allow downloads over HTTP** to "Allowed in development builds" and point the client at the PC's LAN IP (see CLAUDE.md "Networking gotchas"); production uses HTTPS.

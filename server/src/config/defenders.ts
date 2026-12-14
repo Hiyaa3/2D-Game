@@ -1,0 +1,63 @@
+/**
+ * Handles for the rivals defending NPC (and tutorial) dungeons. Every raid shows
+ * a defender, so these read like real players' usernames: a first part and a
+ * second part, sometimes with a number. Original, mining-flavoured words.
+ */
+export const DEFENDER_NAMES = {
+  first: [
+    "Rusty",
+    "Deep",
+    "Coal",
+    "Grit",
+    "Ember",
+    "Lucky",
+    "Flint",
+    "Copper",
+    "Iron",
+    "Dusty",
+    "Gravel",
+    "Quartz",
+    "Slate",
+    "Cinder",
+    "Lantern",
+    "Pebble",
+    "Tin",
+    "Shale",
+    "Ore",
+    "Bolt",
+    "Sooty",
+    "Rocky",
+    "Granite",
+    "Nugget",
+  ],
+  second: [
+    "Pick",
+    "Digger",
+    "Delver",
+    "Miner",
+    "Shaft",
+    "Vein",
+    "Lode",
+    "Seam",
+    "Drill",
+    "Tunnel",
+    "Hauler",
+    "Prospector",
+    "Cart",
+    "Pan",
+    "Sifter",
+    "Fuse",
+    "Hammer",
+    "Burrow",
+    "Cavern",
+    "Wick",
+    "Lamp",
+    "Chisel",
+    "Mole",
+    "Rig",
+  ],
+  /** Percent of handles that end in a number. */
+  numberPercent: 55,
+  /** Numbers run 1..maxNumber. */
+  maxNumber: 99,
+} as const;

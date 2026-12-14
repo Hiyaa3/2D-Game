@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 namespace IdleGame
 {
     // Renders server state. Never decides affordability or adds currency; see CLAUDE.md "Golden rule".
-    // The Battle and Gear tabs live in GameManager.Battle.cs and GameManager.Gear.cs.
+    // The Battle, Gear and Raids tabs live in GameManager.Battle.cs, GameManager.Gear.cs and GameManager.Raids.cs.
     [RequireComponent(typeof(UIDocument))]
     public partial class GameManager : MonoBehaviour
     {
@@ -31,7 +31,7 @@ namespace IdleGame
         readonly Dictionary<string, Label> resourceLabels = new();
         IVisualElementScheduledItem toastHide;
         VisualElement root;
-        static readonly string[] Tabs = { "mine", "battle", "gear" };
+        static readonly string[] Tabs = { "mine", "battle", "gear", "raids" };
 
         void Awake()
         {
@@ -40,6 +40,7 @@ namespace IdleGame
             foreach (var tab in Tabs) root.Q<Button>("tab-" + tab).clicked += () => ShowTab(tab);
             InitBattle();
             InitGear();
+            InitRaids();
             resourceBar = root.Q("resource-bar");
             upgradeList = root.Q<ScrollView>("upgrades");
             pendingLabel = root.Q<Label>("pending");
@@ -72,6 +73,7 @@ namespace IdleGame
         // at startup), logs in first; Update() keeps retrying until it succeeds.
         void Resync()
         {
+            if (raiding) return; // the raid scene owns the screen; OnRaidDone re-syncs once
             nextRetryAt = Time.realtimeSinceStartup + RetrySeconds;
             _ = Run(async () =>
             {
@@ -82,12 +84,14 @@ namespace IdleGame
 
         void Update()
         {
+            if (raiding) return;
             if (state == null)
             {
                 if (!busy && Time.realtimeSinceStartup >= nextRetryAt) Resync();
                 return;
             }
             UpdateBattle();
+            UpdateRaids();
             // Display only: count pending up from the server's figure, stopping at the offline cap.
             var extra = Math.Max(0, Math.Min((long)(Time.realtimeSinceStartup - syncedAt), state.offlineCapSeconds - state.pending.seconds));
             var gold = Amount.Of(state.pending.amounts, "gold") + Amount.Of(state.incomePerSecond, "gold") * extra;
@@ -107,6 +111,7 @@ namespace IdleGame
             syncedAt = Time.realtimeSinceStartup;
             RenderBattle(s);
             RenderGear(s);
+            RenderRaids(s);
             if (previous != null && s.combat.stage > previous.combat.stage) ShowClearedToast(previous, s);
 
             foreach (var (key, amount) in s.resources)

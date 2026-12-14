@@ -68,6 +68,10 @@ namespace IdleGame.Api
         public Task<StateResponse> UpgradeItem(string itemId) => Authed<StateResponse>("POST", "/items/upgrade", new { itemId });
         public Task<StateResponse> SellItem(string itemId) => Authed<StateResponse>("POST", "/items/sell", new { itemId });
 
+        public Task<RaidStartResponse> StartRaid() => Authed<RaidStartResponse>("POST", "/raids/start");
+        public Task<RaidFinishResponse> FinishRaid(string raidId, RaidFinishBody body) =>
+            Authed<RaidFinishResponse>("POST", "/raids/" + UnityWebRequest.EscapeURL(raidId) + "/finish", body);
+
         async Task<T> Authed<T>(string method, string path, object body = null)
         {
             if (string.IsNullOrEmpty(token)) await Login();

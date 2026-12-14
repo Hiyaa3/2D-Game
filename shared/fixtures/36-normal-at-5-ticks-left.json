@@ -1,0 +1,74 @@
+{
+  "name": "normal-at-5-ticks-left",
+  "description": "Range room (one lane, start (1,18) facing right, exit (9,18)), Rivet Gun on the right wall at (10,18) facing left, damage 12, offset 2. Parry at 29: the rivet first overlaps at 32 with 5 ticks left: a normal parry (one tick too early for perfect). The gun isn't stunned, so the next rivet hits later (-12).",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 2,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 29,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 88,
+    "endTick": 88,
+    "tier": "full",
+    "checksums": [
+      1605787161
+    ]
+  }
+}

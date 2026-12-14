@@ -1,0 +1,61 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="RaidHud.uss" />
+    <!-- Everything but the Back and Retry buttons ignores picking, so touches reach the screen-zone input. -->
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="hud-top" class="hud-top" picking-mode="Ignore">
+            <ui:VisualElement class="hud-health" picking-mode="Ignore">
+                <ui:VisualElement class="hud-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="hp-fill" class="hud-bar-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="hp-text" text="0 / 0" class="hud-hp-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="timer" text="1:30" class="hud-timer" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="hud-sub" class="hud-sub" picking-mode="Ignore">
+            <ui:VisualElement name="parry" class="hud-parry ready" picking-mode="Ignore">
+                <ui:Label text="Parry" class="hud-parry-label" picking-mode="Ignore" />
+                <ui:VisualElement class="hud-parry-bar" picking-mode="Ignore">
+                    <ui:VisualElement class="hud-parry-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label name="warning" class="hud-warning hidden" picking-mode="Ignore" />
+
+        <!-- Pre-raid screen: covers the shaft and shows only who is being raided and the countdown. -->
+        <ui:VisualElement name="countdown" class="hud-countdown cover" picking-mode="Ignore">
+            <ui:VisualElement name="defender" class="hud-defender hidden" picking-mode="Ignore">
+                <ui:Label text="Raiding" class="hud-defender-kicker" picking-mode="Ignore" />
+                <ui:Label name="defender-name" class="hud-defender-name" picking-mode="Ignore" />
+                <ui:Label name="defender-level" class="hud-defender-level" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="countdown-number" text="3" class="hud-countdown-number" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="result" class="hud-result-wrap hidden" picking-mode="Ignore">
+            <ui:VisualElement class="hud-result" picking-mode="Ignore">
+                <ui:Label name="result-vs" class="hud-result-vs hidden" picking-mode="Ignore" />
+                <ui:Label name="result-tier" text="Full clear" class="hud-result-tier" picking-mode="Ignore" />
+                <ui:Label name="result-reason" class="hud-result-reason" picking-mode="Ignore" />
+                <ui:VisualElement name="result-rows" class="hud-result-rows" picking-mode="Ignore">
+                    <ui:VisualElement class="hud-result-row" picking-mode="Ignore">
+                        <ui:Label text="Health left" class="hud-result-key" picking-mode="Ignore" />
+                        <ui:Label name="result-health" class="hud-result-value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="hud-result-row" picking-mode="Ignore">
+                        <ui:Label text="Gold" class="hud-result-key" picking-mode="Ignore" />
+                        <ui:Label name="result-gold" class="hud-result-value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="hud-result-row" picking-mode="Ignore">
+                        <ui:Label text="Glimmerite" class="hud-result-key" picking-mode="Ignore" />
+                        <ui:Label name="result-glimmerite" class="hud-result-value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-actions" picking-mode="Ignore">
+                    <ui:Button name="retry" text="Retry" class="hud-btn hud-btn-quiet hidden" />
+                    <ui:Button name="back" text="Back" class="hud-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

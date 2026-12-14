@@ -8,21 +8,28 @@ datasource db {
 }
 
 model Player {
-  id              String           @id @default(uuid())
-  deviceId        String           @unique
-  displayName     String?
+  id               String           @id @default(uuid())
+  deviceId         String           @unique
+  displayName      String?
   /// When idle earnings were last added to storage (on collect or purchase).
-  lastCollectedAt DateTime         @default(now())
+  lastCollectedAt  DateTime         @default(now())
   /// Seconds of production already in storage; counts toward the offline cap.
-  storedSeconds   Int              @default(0)
+  storedSeconds    Int              @default(0)
   /// Highest stage cleared.
-  stage           Int              @default(0)
+  stage            Int              @default(0)
   /// When auto-push progress was last settled; the next normal stage clears secondsPerStage after this.
-  combatAt        DateTime         @default(now())
-  createdAt       DateTime         @default(now())
-  resources       PlayerResource[]
-  upgrades        PlayerUpgrade[]
-  items           PlayerItem[]
+  combatAt         DateTime         @default(now())
+  /// Torch regeneration clock: below the max, the next torch arrives torchRegenSeconds after this.
+  torchesAt        DateTime         @default(now())
+  /// How far through the dungeon progression the player is (PHASE6.md §2.4).
+  dungeonNumber    Int              @default(1)
+  /// Tutorial raids cleared, in order (RAIDS.npc.tutorialKeys); past the last, raids use npc-1.
+  tutorialsCleared Int              @default(0)
+  createdAt        DateTime         @default(now())
+  resources        PlayerResource[]
+  upgrades         PlayerUpgrade[]
+  items            PlayerItem[]
+  raids            Raid[]
 }
 
 /// One row per resource a player holds. `key` matches src/config/resources.ts.
@@ -64,4 +71,42 @@ model PlayerItem {
 
   @@unique([playerId, slot])
   @@index([playerId])
+}
+
+/// One dungeon raid by `attackerId`. The server replays the inputs to settle it.
+/// At most one active raid per attacker: enforced by the partial unique index
+/// "Raid_one_active_per_attacker" (WHERE status = 'active'), written by hand in
+/// the raids migration because Prisma can't express partial indexes.
+model Raid {
+  id              String   @id @default(uuid())
+  attackerId      String
+  /// "npc" (tutorials included) until PvP in slice 6.4.
+  kind            String
+  /// NPC layout key (shared/npc/<key>.json), e.g. "tutorial-1" or "npc-1".
+  layoutKey       String
+  /// The resolved dungeon fed to the simulation (shared/README.md "Snapshot JSON").
+  snapshot        Json
+  raiderMaxHealth Int
+  /// uint32, nonzero.
+  seed            BigInt
+  simVersion      Int
+  /// The rival shown as the dungeon's owner. NPC raids get a generated handle (defenderName).
+  defenderName    String   @default("Rival")
+  /// Trap level of the snapshot, shown as the defender's defense level.
+  defenseLevel    Int      @default(1)
+  /// Full-clear rewards: { gold, glimmerite } as strings.
+  stakes          Json
+  startedAt       DateTime @default(now())
+  expiresAt       DateTime
+  /// active | won | lost | expired
+  status          String
+  inputs          Json?
+  checksums       Json?
+  endTick         Int?
+  remainingHealth Int?
+  rewardTier      String?
+  result          Json?
+  attacker        Player   @relation(fields: [attackerId], references: [id], onDelete: Cascade)
+
+  @@index([attackerId, status])
 }

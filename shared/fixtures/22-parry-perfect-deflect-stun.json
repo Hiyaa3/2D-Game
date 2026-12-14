@@ -1,0 +1,74 @@
+{
+  "name": "parry-perfect-deflect-stun",
+  "description": "Range room (one lane, start (1,18) facing right, exit (9,18)), Rivet Gun on the right wall at (10,18) facing left, damage 12, offset 0. Parry at 28: the rivet first overlaps at 34 with 2 stance ticks left: perfect parry. The rivet is deflected and removed at the right wall, the stance ends at once with no cooldown, hit-stop 35-38, and the gun is stunned for 120 ticks. The stunned gun skips its next shot: the rivet that hits at 75 in parry-normal-rivet (if not parried) never spawns, so the raider exits untouched at 91.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 0,
+        "damage": 12
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 28,
+      "action": 2
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 91,
+    "tier": "full",
+    "checksums": [
+      3071496966
+    ]
+  }
+}

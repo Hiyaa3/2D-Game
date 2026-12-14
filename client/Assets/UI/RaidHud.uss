@@ -1,0 +1,233 @@
+/* Raid HUD: same lamp-lit mine palette as Main.uss (page #161513, card #1c1a18, raised #262421, gold accent). */
+
+.hud {
+    flex-grow: 1;
+    color: rgb(239, 233, 222);
+    font-size: 26px;
+    -unity-font: url("../Art/Fonts/Roboto-Regular.ttf");
+    padding: 40px 32px;
+}
+
+.hud Label { padding: 0; margin: 0; }
+
+.hud-top {
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud-health {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud-bar {
+    flex-grow: 1;
+    height: 20px;
+    border-radius: 10px;
+    background-color: rgba(38, 36, 33, 0.9);
+    border-width: 1px;
+    border-color: rgba(239, 233, 222, 0.08);
+    overflow: hidden;
+}
+
+.hud-bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 10px;
+    background-color: rgb(76, 195, 138);
+}
+
+.hud-bar-fill.low { background-color: rgb(229, 72, 77); }
+
+.hud .hud-hp-text {
+    margin-left: 16px;
+    font-size: 28px;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+.hud .hud-timer {
+    min-width: 96px;
+    margin-left: 24px;
+    font-size: 40px;
+    -unity-text-align: middle-right;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+/* Second row: parry readiness under the health bar. */
+.hud-sub {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.hud-parry {
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud .hud-parry-label {
+    font-size: 20px;
+    color: rgb(138, 132, 122);
+    margin-right: 10px;
+}
+
+.hud-parry-bar {
+    width: 72px;
+    height: 10px;
+    border-radius: 5px;
+    background-color: rgba(38, 36, 33, 0.9);
+    border-width: 1px;
+    border-color: rgba(239, 233, 222, 0.08);
+    overflow: hidden;
+}
+
+.hud-parry-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 5px;
+    background-color: rgb(138, 132, 122);
+}
+
+/* Width comes from RaidHud.SetParry; bright only when a parry would be accepted. */
+.hud-parry.ready .hud-parry-fill { background-color: rgb(239, 233, 222); }
+.hud-parry.ready .hud-parry-label { color: rgb(239, 233, 222); }
+
+.hud .hud-warning {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: rgba(46, 27, 26, 0.92);
+    border-width: 1px;
+    border-color: rgba(229, 72, 77, 0.4);
+    font-size: 22px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+/* Countdown. While counting it covers the whole screen (page colour); at "Go" only the word floats over the shaft. */
+.hud-countdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0 32px;
+}
+
+.hud-countdown.cover { background-color: rgb(22, 21, 19); }
+
+.hud-defender { align-items: center; margin-bottom: 24px; }
+
+.hud .hud-defender-kicker {
+    font-size: 24px;
+    color: rgb(138, 132, 122);
+}
+
+.hud .hud-defender-name {
+    margin-top: 8px;
+    font-size: 52px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+.hud .hud-defender-level {
+    margin-top: 6px;
+    font-size: 26px;
+    color: rgb(170, 163, 152);
+}
+
+.hud .hud-countdown-number {
+    font-size: 140px;
+    color: rgb(232, 182, 76);
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+.hud-result-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+    padding: 0 32px;
+    background-color: rgba(22, 21, 19, 0.72);
+}
+
+.hud-result {
+    padding: 32px 28px;
+    border-radius: 16px;
+    background-color: rgb(28, 26, 24);
+    border-width: 1px;
+    border-color: rgba(239, 233, 222, 0.08);
+}
+
+.hud .hud-result-vs {
+    font-size: 22px;
+    color: rgb(138, 132, 122);
+    margin-bottom: 4px;
+}
+
+.hud .hud-result-tier {
+    font-size: 56px;
+    color: rgb(232, 182, 76);
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+}
+
+.hud-result.failed .hud-result-tier { color: rgb(239, 233, 222); }
+
+.hud .hud-result-reason {
+    margin: 4px 0 24px 0;
+    color: rgb(170, 163, 152);
+    white-space: normal;
+}
+
+.hud-result-row {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top-width: 1px;
+    border-color: rgba(239, 233, 222, 0.08);
+}
+
+.hud .hud-result-key { color: rgb(170, 163, 152); }
+.hud .hud-result-value { -unity-font: url("../Art/Fonts/Roboto-Medium.ttf"); }
+
+.hud-actions {
+    flex-direction: row;
+    margin: 24px -6px 0 -6px;
+}
+
+.hud-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 6px;
+    height: 88px;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: rgb(232, 182, 76);
+    color: rgb(31, 23, 9);
+    font-size: 28px;
+    -unity-font: url("../Art/Fonts/Roboto-Medium.ttf");
+    -unity-font-style: normal;
+    transition-property: background-color, scale;
+    transition-duration: 0.12s;
+}
+
+.hud-btn:hover { background-color: rgb(241, 196, 98); }
+.hud-btn:active { scale: 0.98 0.98; }
+.hud-btn.hud-btn-quiet {
+    border-width: 1px;
+    border-color: rgba(239, 233, 222, 0.08);
+    background-color: rgb(38, 36, 33);
+    color: rgb(232, 182, 76);
+}
+
+.hud-btn.hud-btn-quiet:hover { background-color: rgb(48, 45, 41); }
+.hud-btn:disabled { background-color: rgb(38, 36, 33); color: rgb(138, 132, 122); }
+
+.hidden { display: none; }

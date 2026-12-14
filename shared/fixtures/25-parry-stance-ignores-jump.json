@@ -1,0 +1,87 @@
+{
+  "name": "parry-stance-ignores-jump",
+  "description": "Range room (one lane, start (1,18) facing right, exit (9,18)), Rivet Gun on the right wall at (10,18) facing left, damage 12, offset 0, plus Rebar Spikes at (5,18). Parry at 30 (normal parry at 33, stance to 37). A jump pressed at 35, during the stance, is ignored and clears the jump buffer, so no jump fires when the stance ends at 38 (a press at 38 would clear the spikes). The raider runs into the spikes at 43 (-20). Same result and checksums as parrying with no jump.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 1,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 18
+    },
+    "traps": [
+      {
+        "type": "rivetGun",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 0,
+        "damage": 12
+      },
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 18,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": 2
+    },
+    {
+      "tick": 35,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 80,
+    "endTick": 88,
+    "tier": "full",
+    "checksums": [
+      516517918
+    ]
+  }
+}

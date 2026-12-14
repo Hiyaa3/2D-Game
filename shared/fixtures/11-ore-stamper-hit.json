@@ -1,0 +1,147 @@
+{
+  "name": "ore-stamper-hit",
+  "description": "Skips the C step once and loops the C lane, so it reaches the E lane later: the Ore Stamper rises (cycle position 90) at tick 628 as the raider enters its tile. -20: 136 of 156, full tier.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "shaft-1",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#######_####"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 9,
+      "y": 8
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 6,
+        "y": 12,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "oreStamper",
+        "room": 0,
+        "x": 5,
+        "y": 10,
+        "facing": 1,
+        "offset": 10,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 13,
+  "maxHealth": 156,
+  "inputs": [
+    {
+      "tick": 28,
+      "action": 1
+    },
+    {
+      "tick": 68,
+      "action": 1
+    },
+    {
+      "tick": 88,
+      "action": 1
+    },
+    {
+      "tick": 133,
+      "action": 1
+    },
+    {
+      "tick": 169,
+      "action": 1
+    },
+    {
+      "tick": 189,
+      "action": 1
+    },
+    {
+      "tick": 450,
+      "action": 1
+    },
+    {
+      "tick": 470,
+      "action": 1
+    },
+    {
+      "tick": 551,
+      "action": 1
+    },
+    {
+      "tick": 571,
+      "action": 1
+    },
+    {
+      "tick": 652,
+      "action": 1
+    },
+    {
+      "tick": 672,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 136,
+    "endTick": 766,
+    "tier": "full",
+    "checksums": [
+      3335817226,
+      1747743654,
+      232573170,
+      1656922923,
+      1840341827,
+      1108642084,
+      3993090074,
+      3990811330,
+      3620206556,
+      1771459786,
+      675543144,
+      1236551343
+    ]
+  }
+}

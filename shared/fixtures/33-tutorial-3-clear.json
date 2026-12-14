@@ -1,0 +1,174 @@
+{
+  "name": "tutorial-3-clear",
+  "description": "npc/tutorial-3 (both: Rebar Spikes, a Triple Nailer on the lane-14 step, a Steam Vent on lane 8). On lane 14 a normal parry (pressed at 243) destroys the first nail and a jump at 251 clears the other two. Full clear.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "tutorial-3",
+        "rows": [
+          "############",
+          "#####......#",
+          "######.....#",
+          "#####======#",
+          "#####.....##",
+          "#####======#",
+          "######.....#",
+          "#####======#",
+          "#####.....##",
+          "#####======#",
+          "######.....#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "#==========#",
+          "#.........##",
+          "#==========#",
+          "##.........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 10,
+      "y": 18,
+      "facing": -1
+    },
+    "exit": {
+      "room": 0,
+      "x": 7,
+      "y": 2
+    },
+    "traps": [
+      {
+        "type": "rebarSpikes",
+        "room": 0,
+        "x": 5,
+        "y": 16,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      },
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 2,
+        "y": 14,
+        "facing": 1,
+        "offset": 112,
+        "damage": 10
+      },
+      {
+        "type": "steamVent",
+        "room": 0,
+        "x": 7,
+        "y": 8,
+        "facing": 1,
+        "offset": 0,
+        "damage": 20
+      }
+    ]
+  },
+  "seed": 20261213,
+  "maxHealth": 156,
+  "inputs": [
+    {
+      "tick": 77,
+      "action": 1
+    },
+    {
+      "tick": 97,
+      "action": 1
+    },
+    {
+      "tick": 132,
+      "action": 1
+    },
+    {
+      "tick": 169,
+      "action": 1
+    },
+    {
+      "tick": 195,
+      "action": 1
+    },
+    {
+      "tick": 243,
+      "action": 2
+    },
+    {
+      "tick": 251,
+      "action": 1
+    },
+    {
+      "tick": 280,
+      "action": 1
+    },
+    {
+      "tick": 308,
+      "action": 1
+    },
+    {
+      "tick": 379,
+      "action": 1
+    },
+    {
+      "tick": 407,
+      "action": 1
+    },
+    {
+      "tick": 446,
+      "action": 1
+    },
+    {
+      "tick": 467,
+      "action": 1
+    },
+    {
+      "tick": 495,
+      "action": 1
+    },
+    {
+      "tick": 521,
+      "action": 1
+    },
+    {
+      "tick": 553,
+      "action": 1
+    },
+    {
+      "tick": 584,
+      "action": 1
+    },
+    {
+      "tick": 611,
+      "action": 1
+    },
+    {
+      "tick": 641,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 156,
+    "endTick": 671,
+    "tier": "full",
+    "checksums": [
+      2496101810,
+      2300150209,
+      1297842559,
+      217643177,
+      1610980540,
+      4118593210,
+      3129303518,
+      932983730,
+      3543325603,
+      3124030173,
+      563750884
+    ]
+  }
+}

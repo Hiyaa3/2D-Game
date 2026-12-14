@@ -47,7 +47,9 @@ describe("stages and fights", () => {
   });
 
   it("loses when the hero dies or the fight never ends", () => {
-    expect(fight({ attack: 1, health: 5 }, [{ name: "x", attack: 10, health: 50 }]).won).toBe(false);
+    expect(fight({ attack: 1, health: 5 }, [{ name: "x", attack: 10, health: 50 }]).won).toBe(
+      false,
+    );
     const stalemate = fight({ attack: 0, health: 10 }, [{ name: "x", attack: 0, health: 10 }]);
     expect(stalemate.won).toBe(false);
     expect(stalemate.attacks.length).toBe(COMBAT.maxAttacks);
@@ -126,7 +128,12 @@ describe("loot and gear", () => {
   });
 
   it("fills a free ring slot, then replaces the weaker ring", () => {
-    const ring = (power: number): ItemLike => ({ key: "copperBand", rarity: "common", power, level: 0 });
+    const ring = (power: number): ItemLike => ({
+      key: "copperBand",
+      rarity: "common",
+      power,
+      level: 0,
+    });
     expect(slotFor("copperBand", {})).toBe("ring1");
     expect(slotFor("quartzRing", { ring1: ring(5) })).toBe("ring2");
     expect(slotFor("quartzRing", { ring1: ring(9), ring2: ring(3) })).toBe("ring2");

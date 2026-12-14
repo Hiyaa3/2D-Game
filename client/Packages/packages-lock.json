@@ -17,6 +17,12 @@
       },
       "hash": "d49ae2953580f3481beb1e084a1da2682f0b5610"
     },
+    "com.idlegame.raidsim": {
+      "version": "file:../../shared/RaidSim",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {}
+    },
     "com.unity.2d.animation": {
       "version": "17.0.4",
       "depth": 0,

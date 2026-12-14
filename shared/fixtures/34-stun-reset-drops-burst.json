@@ -1,0 +1,87 @@
+{
+  "name": "stun-reset-drops-burst",
+  "description": "Room with a step at (1,18) and the exit on the one-way ledge above it at (2,16). Triple Nailer on the right wall at (10,18), offset 96. Start (3,18) facing right. Parry at 61: nail 1 (spawned at 63) is perfect-parried at 67, before nail 2 spawns (cycle position 159). The nailer reads Stunned for 120 updates (StunTicks 120 at 67 down to 1 at 190; hit-stop 68-71 doesn't count). On its update at 191 the stun ends inside the burst, so the cycle position resets to 0: nails 2 and 3 never fire, and the next burst gets the full idle (191-327) and telegraph (328-345) before its first nail at 346. The raider climbs out over the new nails. No damage.",
+  "snapshot": {
+    "simVersion": 3,
+    "rooms": [
+      {
+        "key": "range",
+        "rows": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#===.......#",
+          "##.........#",
+          "############"
+        ]
+      }
+    ],
+    "start": {
+      "room": 0,
+      "x": 3,
+      "y": 18,
+      "facing": 1
+    },
+    "exit": {
+      "room": 0,
+      "x": 2,
+      "y": 16
+    },
+    "traps": [
+      {
+        "type": "tripleNailer",
+        "room": 0,
+        "x": 10,
+        "y": 18,
+        "facing": -1,
+        "offset": 96,
+        "damage": 10
+      }
+    ]
+  },
+  "seed": 1,
+  "maxHealth": 100,
+  "inputs": [
+    {
+      "tick": 61,
+      "action": 2
+    },
+    {
+      "tick": 338,
+      "action": 1
+    },
+    {
+      "tick": 376,
+      "action": 1
+    }
+  ],
+  "expect": {
+    "outcome": "cleared",
+    "reason": "exit",
+    "remainingHealth": 100,
+    "endTick": 380,
+    "tier": "full",
+    "checksums": [
+      2368597450,
+      3382386450,
+      2026500512,
+      3394155694,
+      1232499906,
+      3364955783
+    ]
+  }
+}

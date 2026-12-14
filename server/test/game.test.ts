@@ -56,7 +56,7 @@ describe("idle loop: /state, /collect, /upgrades/buy", () => {
     const { call } = await newPlayer();
     const state = (await call("GET", "/state")).json();
 
-    expect(state.resources).toEqual({ gems: "10", gold: "0" });
+    expect(state.resources).toEqual({ gems: "10", gold: "0", glimmerite: "0", torches: "5" });
     expect(state.incomePerSecond.gold).toBe("1");
     expect(state.offlineCapSeconds).toBe(8 * 3600);
     const mine = state.upgrades.find((u: { key: string }) => u.key === "goldMine");

@@ -1,0 +1,9 @@
+{
+  "simVersion": 3,
+  "rooms": ["tutorial-2"],
+  "start": { "room": 0, "x": 1, "y": 18, "facing": 1 },
+  "exit": { "room": 0, "x": 7, "y": 2 },
+  "traps": [
+    { "type": "rivetGun", "room": 0, "x": 9, "y": 14, "facing": -1, "offset": 32 }
+  ]
+}
