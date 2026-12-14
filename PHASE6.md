@@ -274,8 +274,8 @@ A new player can't be raided until whichever comes first: 72 h after signup, Gol
 ### 6.1 One simulation, two places it runs
 Write the simulation **once in C#** as a plain library (`shared/RaidSim/`, netstandard2.1, **no UnityEngine references**).
 - **Unity** uses it directly, through an asmdef with `noEngineReferences: true`, so Unity-only code like `Mathf` or `Time` can't sneak in.
-- **The server** runs it through a small **.NET 8 helper program** (`sim-cli`) that Node calls as a child process. A replay takes well under 1 ms of simulation; process startup adds about 50–100 ms, which is fine.
-- Deploying the server needs a .NET runtime next to Node, through a Dockerfile. For local development, install the **.NET 8 SDK** on Windows.
+- **The server** runs it through a small **.NET helper program** (`sim-cli`) that Node calls as a child process. It targets **`net10.0`** (the current long-term-support release, supported until November 2028) with `<RollForward>LatestMajor</RollForward>`, so it also runs on newer runtimes such as .NET 11. A replay takes well under 1 ms of simulation; process startup adds about 50–100 ms, which is fine.
+- Deploying the server needs the **.NET 10 runtime** next to Node, through a Dockerfile. For local development, any **.NET SDK 10 or newer** works; the owner's PC has SDK 11.0.101. .NET 8 is past its end of support (November 2026), so don't use it.
 
 ### 6.2 Determinism rules
 - **Integers only:**
