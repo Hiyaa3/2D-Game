@@ -209,8 +209,8 @@ Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS
 - [x] Unity: Mine / Battle / Gear tabs; boss fight replays the server's log
 - **Done when:** in Play mode, stages clear on their own, drops appear in Gear, equipping changes hero stats, and a boss can be fought.
 
-### Phase 6 — Async PvP raids (later)
-- Dungeon layouts (JSON), matchmaking, raid submission + server validation, loot transfer, defense logs.
+### Phase 6 — Dungeon raids
+- Full design: [PHASE6.md](PHASE6.md) (decisions D1–D8 pending). Ships in slices 6.1–6.6.
 
 ### Phase 7 — Production (later)
 - Phone testing: set Player → Other Settings → **Allow downloads over HTTP** to "Allowed in development builds" and point the client at the PC's LAN IP (see CLAUDE.md "Networking gotchas"); production uses HTTPS.
