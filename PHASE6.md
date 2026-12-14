@@ -1,6 +1,6 @@
 # Phase 6 — Dungeon Raids (design)
 
-Status: **design approved by the owner (v2). Not built yet.** v1 was reviewed by four agents (game design, server and anti-cheat, economy and matchmaking, Unity and mobile). v2 applies the owner's decisions; anything they didn't comment on was approved as written. A few points still need the owner's input; they're marked **OPEN** and collected in §11.
+Status: **design approved by the owner (v3). Not built yet.** v1 was reviewed by four agents (game design, server and anti-cheat, economy and matchmaking, Unity and mobile). v2 and v3 apply the owner's decisions; anything they didn't comment on was approved as written. All open questions are answered (§11).
 
 **In one paragraph:** every player owns a mine-shaft dungeon made of a **chain of portrait rooms**. They place **3 traps**, plus the start and the exit, and level the traps up to hit harder. Rival prospectors raid it. Raiders bring their **hero's health from the idle game**, auto-run from the start to the exit, **tap to jump** over hazards, and **jump over or parry** projectiles. Parrying is high risk and high reward. The health left at the exit decides how much loot the raider gets. Loot comes from the defender's **uncollected** gold, which ties raids into the Collect loop.
 
@@ -20,7 +20,7 @@ Status: **design approved by the owner (v2). Not built yet.** v1 was reviewed by
 | D6 | How the simulation is shared with the server | ✅ **One C# simulation**, used by Unity and by a small .NET helper on the server (§6.1) |
 | D7 | Names | ✅ **Torches** (raid energy), **Glimmerite** (dungeon currency), **Cave-in** (shield), **Backtrack** (revenge raid), **Renown** (weekly ranking points) |
 | D8 | Rooms | ✅ **Chains of rooms.** Slice 6.1 builds one room; chains arrive in slice 6.3. |
-| D9 | Matchmaking basis | ✅ **Dungeons owned** (how far through the dungeon progression a player is), plus hidden ratings. **OPEN:** the checkpoint that unlocks the next dungeon (§2.4). |
+| D9 | Matchmaking basis | ✅ **Dungeons owned** (how far through the dungeon progression a player is), plus hidden ratings. Moving to the next dungeon needs **combat stage 50 × dungeon number and a Glimmerite cost** (§2.4). |
 | D10 | Visible tiers | ✅ **A separate weekly ranking with prizes** (§5.6). It doesn't affect matchmaking. |
 
 ---
@@ -89,7 +89,11 @@ The server enforces these rules; the client shows them as hints.
   | 2–3 | 2 |
   | 4+ | 3 |
 
-- Moving to the next dungeon happens at a **checkpoint**. **OPEN** (§11, Q1); the options are there.
+- **Checkpoint to move to the next dungeon.** Both are required:
+  - **Combat stage:** the highest stage cleared is at least **50 × current dungeon number**. So stage 50 moves you from dungeon 1 to 2, stage 100 from 2 to 3, and so on.
+  - **Glimmerite:** **40 × current dungeon number**, a starting value.
+  - The stage requirement uses 50 rather than 20 on purpose. It's slow enough that players spend time testing, improving and enjoying a dungeon before replacing it.
+- **Moving up is optional and permanent.** There's an **Advance** button once the checkpoint is met. A higher dungeon number means tougher opponents and better loot, and you can't move back down.
 - `dungeonNumber` is what **matchmaking** uses (§5.1).
 - When a player moves up, their traps carry over at their levels, and they place them again in the new rooms. The new dungeon must be cleared twice before it's published; until then, the previous dungeon stays live.
 
@@ -194,7 +198,8 @@ Five **contact** traps (jump or time them) and five **projectile** traps (jump o
   - **Damage** = `floor(baseDamage × 1.12^(level − 1))`.
 - **Upgrade cost:** `floor(10 × 1.35^(level − 1))` Glimmerite. Glimmerite is the dungeon currency, so defending and raiding fund your traps.
 - **Level cap:** `maxTrapLevel = 5 + 3 × dungeonNumber`. That stops one player from out-leveling their whole matchmaking bracket.
-- **Balance note:** hero health grows with gear, by about 1.07× per combat stage, and trap damage grows with trap level. Matchmaking by dungeon number keeps the two roughly in step. Slice 6.6 includes a balance check: a fresh hero against level-1 traps, and a geared hero against capped traps, both aiming for about 3–6 hits to fail. **OPEN** (§11, Q3): optionally scale damage against an attacker who greatly outgears the bracket.
+- **Balance note:** hero health grows with gear, by about 1.07× per combat stage, and trap damage grows with trap level. Matchmaking by dungeon number keeps the two roughly in step. Slice 6.6 includes a balance check: a fresh hero against level-1 traps, and a geared hero against capped traps, both aiming for about 3–6 hits to fail.
+- **Outgeared attackers: no special handling (owner decision).** A heavily geared player clears traps easily and earns more. But the same gear moves them through combat stages, and so through dungeon numbers, faster, which brings tougher opponents. That keeps spending from deciding everything without punishing it.
 
 ---
 
@@ -254,11 +259,9 @@ A new player can't be raided until whichever comes first: 72 h after signup, Gol
   | Core | 1,800 |
 
 - **Weekly prize** for the highest tier reached:
-  - It's mostly **gems**, finally giving gems a source, plus Glimmerite and Torches.
-  - A cosmetic banner in the top tiers.
+  - Prizes are **gems and Glimmerite**, finally giving gems a source. More prize types (Torches, cosmetics) can be added later as config entries.
   - Prizes are claimed with a button the following week, and stay claimable for 7 days.
-  - Starting values: Shallows 0, Tunnels 5 gems, Caverns 15 gems + 20 Glimmerite, Depths 30 gems + 40 Glimmerite, Core 60 gems + 80 Glimmerite + a banner.
-  - **OPEN** (§11, Q4): the final prize contents.
+  - Starting values: Shallows 0, Tunnels 5 gems, Caverns 15 gems + 20 Glimmerite, Depths 30 gems + 40 Glimmerite, Core 60 gems + 80 Glimmerite.
 - **Leaderboard:** the top 10 by Renown, shown within each tier. *Later:* extra prizes for the top 3.
 - **Anti-farming:**
   - Renown from the same attacker/defender pair counts at most twice a week.
@@ -404,7 +407,7 @@ Indexes        Player(dungeonNumber, lastActiveAt), Player(shieldUntil), Dungeon
 | POST | `/dungeon/validate/start`, `/dungeon/validate/:id/finish` | The owner's clear runs. Two in a row (with the perturbation check) → publish |
 | POST | `/dungeon/traps/upgrade` | Level up a trap type (Glimmerite) |
 | POST | `/dungeon/hand/reroll` | Reroll one trap type (5 Glimmerite) |
-| POST | `/dungeon/advance` | Move to the next dungeon number once the checkpoint is met (**OPEN**, Q1) |
+| POST | `/dungeon/advance` | Move to the next dungeon number. Needs stage ≥ 50 × dungeon number and costs 40 × dungeon number Glimmerite |
 | POST | `/raids/offer` | Get a target offer (no layout) |
 | POST | `/raids/skip` | Skip the offer (fee in minutes of income) and get a new one |
 | POST | `/raids/start` | Pay a Torch, hold the stake in escrow, get the snapshot, seed, max health and expiry |
@@ -456,7 +459,7 @@ Each slice is playable.
 **6.5 — Weekly ranking and the rest of the content**
 - Renown, tiers, leaderboard, prizes.
 - Cart Saw, Crumble Plank, Ricochet Orb, Seeker Lamp, Ore Dropper.
-- More rooms, dungeon progression (once Q1 is decided), rerolls and extra trap slots.
+- More rooms, dungeon progression (the Advance checkpoint), rerolls and extra trap slots.
 - Replays, Backtrack, ghosts.
 
 **6.6 — Balance pass**
@@ -477,15 +480,9 @@ Assets/Tests/EditMode/      Conformance fixtures (references RaidSim only)
 
 ---
 
-## 11. Open questions for the owner
+## 11. Owner decisions on the open questions
 
-1. **Q1 — The checkpoint that unlocks the next dungeon.** Options:
-   - (a) reach combat stage 20 × dungeonNumber;
-   - (b) a total number of successful raids;
-   - (c) pay Glimmerite once the dungeon has defended N raids;
-   - (d) a mix, such as a combat stage *and* a Glimmerite cost.
-
-   Recommendation: **(d)**, because it ties the idle, combat and raid sides together. Moving up is optional, since a higher dungeon number means tougher opponents along with better loot.
-2. **Q2 — Room counts per dungeon:** 1 / 2 / 3 as in §2.4, or more rooms at higher dungeon numbers?
-3. **Q3 — Outgeared attackers:** should trap damage scale up when the attacker's max health is far above the bracket average? Without it, very geared players breeze through low-level traps. Matchmaking by dungeon number may be enough on its own.
-4. **Q4 — Final weekly prize contents:** gems, Glimmerite, Torches, cosmetics.
+1. **Q1 — Checkpoint for the next dungeon:** a mix. Combat stage **50 × dungeon number** plus a Glimmerite cost (40 × dungeon number). 50 stages rather than 20, so players live with a dungeon long enough to test it and enjoy it (§2.4).
+2. **Q2 — Rooms per dungeon:** 1 / 2 / 3 (dungeon 1 / dungeons 2–3 / dungeon 4+). This can be revisited later.
+3. **Q3 — Outgeared attackers:** no special handling. Strong players climb faster and meet harder opponents (§4.2).
+4. **Q4 — Weekly prizes:** gems and Glimmerite for now; more can be added later (§5.6).

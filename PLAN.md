@@ -210,7 +210,7 @@ Errors return `{ error: { code, message } }` with codes like `INSUFFICIENT_FUNDS
 - **Done when:** in Play mode, stages clear on their own, drops appear in Gear, equipping changes hero stats, and a boss can be fought.
 
 ### Phase 6 — Dungeon raids
-- Full design: [PHASE6.md](PHASE6.md) (approved v2; open questions in §11). Ships in slices 6.1–6.6.
+- Full design: [PHASE6.md](PHASE6.md) (approved v3; all questions answered). Ships in slices 6.1–6.6.
 
 ### Phase 7 — Production (later)
 - Phone testing: set Player → Other Settings → **Allow downloads over HTTP** to "Allowed in development builds" and point the client at the PC's LAN IP (see CLAUDE.md "Networking gotchas"); production uses HTTPS.

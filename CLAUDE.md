@@ -10,7 +10,7 @@ Original game: don't copy names, characters, art, or UI from the games that insp
 - Phases 1–3 done: backend scaffold, guest login, idle income + upgrades.
 - Phase 4 (Unity client) done and play-tested: `client/Assets/Scenes/SampleScene.unity`, object `Game` (`GameManager` + `UIDocument`).
 - Phase 5 (combat and gear) built: server, tests, and the Unity Battle and Gear tabs (`GameManager.Battle.cs`, `GameManager.Gear.cs`).
-- **Next: Phase 6**, dungeon raids. Design approved in [PHASE6.md](PHASE6.md) (decisions in its §0, remaining open questions in §11). Start with slice 6.1. **The game is portrait-only.**
+- **Next: Phase 6**, dungeon raids. Design approved in [PHASE6.md](PHASE6.md) (decisions in §0 and §11). Start with slice 6.1. **The game is portrait-only.**
 - Later: async PvP raids (6), production (7).
 
 ## Golden rule: the server is the authority
