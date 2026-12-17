@@ -22,7 +22,7 @@
 
         <ui:Label name="warning" class="hud-warning hidden" picking-mode="Ignore" />
 
-        <!-- Pre-raid screen: covers the shaft and shows only who is being raided and the countdown. -->
+        <!-- Pre-raid screen: dims the shaft (still visible) and shows who is being raided and the countdown. -->
         <ui:VisualElement name="countdown" class="hud-countdown cover" picking-mode="Ignore">
             <ui:VisualElement name="defender" class="hud-defender hidden" picking-mode="Ignore">
                 <ui:Label text="Raiding" class="hud-defender-kicker" picking-mode="Ignore" />

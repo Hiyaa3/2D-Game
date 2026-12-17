@@ -92,7 +92,7 @@ namespace IdleGame.Raids
             parry.EnableInClassList("ready", pct == 100);
         }
 
-        /// count > 0: the pre-raid screen (it covers the shaft and the HUD). 0: "Go" over the shaft. -1: hidden.
+        /// count > 0: the pre-raid screen (dims the shaft, hides the HUD). 0: "Go" over the shaft. -1: hidden.
         public void SetCountdown(int count)
         {
             if (count == shownCount) return;

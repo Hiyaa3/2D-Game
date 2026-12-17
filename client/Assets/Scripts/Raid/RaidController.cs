@@ -66,7 +66,7 @@ namespace IdleGame.Raids
             view.SetExit(exit.Room, exit.X, exit.Y);
             hud.SetHealth(rec.Raid.Raider.Health, rec.Raid.Raider.MaxHealth);
             hud.SetTimeLeft(Rules.TimeLimitTicks / Rules.TicksPerSecond);
-            // The pre-raid screen shows only who is being raided and the countdown (owner decision).
+            // The pre-raid screen shows who is being raided and the countdown over the dimmed dungeon.
             hud.SetDefender(started.defender);
             hud.SetParry(1f);
             hud.SetCountdown(3);

@@ -106,7 +106,7 @@
     -unity-text-align: middle-center;
 }
 
-/* Countdown. While counting it covers the whole screen (page colour); at "Go" only the word floats over the shaft. */
+/* Countdown. While counting a dim scrim over the shaft keeps the dungeon visible behind the defender and number; at "Go" only the word floats. */
 .hud-countdown {
     position: absolute;
     left: 0;
@@ -118,7 +118,7 @@
     padding: 0 32px;
 }
 
-.hud-countdown.cover { background-color: rgb(22, 21, 19); }
+.hud-countdown.cover { background-color: rgba(22, 21, 19, 0.6); }
 
 .hud-defender { align-items: center; margin-bottom: 24px; }
 
