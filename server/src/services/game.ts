@@ -208,19 +208,29 @@ export const defenderOf = (raid: { defenderName: string; defenseLevel: number })
   defenseLevel: raid.defenseLevel,
 });
 
-/** The failed result stored for a raid that ran past its deadline. */
-export function expiredRaidResult(maxHealth: number, defender: Defender) {
+/**
+ * The failed result stored for a raid the server didn't accept: "expired" (ran past
+ * its deadline), "late" (finished too long after the run would have ended) or
+ * "rejected" (claimed more play time than had passed).
+ */
+export function failedRaidResult(
+  maxHealth: number,
+  defender: Defender,
+  reason: "expired" | "late" | "rejected",
+  endTick: number | null = null,
+  checksumMismatchTick: number | null = null,
+) {
   return {
     defender,
     outcome: "failed",
-    reason: "expired",
+    reason,
     tier: "failed",
     pct: 0,
     remainingHealth: null,
     maxHealth,
-    endTick: null,
+    endTick,
     rewards: { gold: "0", glimmerite: "0" },
-    checksumMismatchTick: null,
+    checksumMismatchTick,
   };
 }
 
@@ -265,7 +275,7 @@ async function settleRaidsLocked(
       data: {
         status: "expired",
         rewardTier: "failed",
-        result: expiredRaidResult(active.raiderMaxHealth, defenderOf(active)),
+        result: failedRaidResult(active.raiderMaxHealth, defenderOf(active), "expired"),
       },
     });
     snap.activeRaidId = null;

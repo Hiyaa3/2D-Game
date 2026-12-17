@@ -94,6 +94,10 @@ describe("NPC raids", () => {
     return start;
   }
 
+  /** Seconds a real client takes to play `fixture`: the preview, the run, and a little latency. */
+  const playedSeconds = (fixture: Fixture) =>
+    RAIDS.previewSeconds + fixture.expect.endTick / RAIDS.ticksPerSecond + 2;
+
   const finishBody = (fixture: Fixture) => ({
     inputs: fixture.inputs,
     checksums: fixture.expect.checksums,
@@ -218,7 +222,10 @@ describe("NPC raids", () => {
       { inputs: [{ tick: 3.5, action: 1 }], checksums: [] },
       { inputs: [], checksums: [2 ** 32] },
       { inputs: [], checksums: Array(91).fill(0) },
-      { inputs: Array.from({ length: 257 }, (_, i) => ({ tick: i, action: 1 })), checksums: [] },
+      {
+        inputs: Array.from({ length: RAIDS.maxInputs + 1 }, (_, i) => ({ tick: i, action: 1 })),
+        checksums: [],
+      },
       {
         inputs: [
           { tick: 10, action: 1 },
@@ -252,21 +259,75 @@ describe("NPC raids", () => {
     }
   });
 
-  it("rejects a finish faster than real time, leaving the raid active", async () => {
+  it("settles a finish faster than real time as failed, so the raid can't be retried", async () => {
     const fixture = winningFixture();
     const { call } = await newPlayer();
     const { raid } = await startFixtureRaid(call, fixture, 0);
     const res = await call("POST", `/raids/${raid.id}/finish`, finishBody(fixture));
-    expect(res.statusCode).toBe(409);
-    expect(res.json().error.code).toBe("REPLAY_REJECTED");
+    expect(res.statusCode).toBe(200);
+    expect(res.json().result).toMatchObject({
+      outcome: "failed",
+      reason: "rejected",
+      tier: "failed",
+      endTick: fixture.expect.endTick,
+      rewards: { gold: "0", glimmerite: "0" },
+    });
+    expect(res.json().state.raids.activeRaidId).toBeNull();
     const row = await app.prisma.raid.findUniqueOrThrow({ where: { id: raid.id } });
-    expect(row.status).toBe("active");
+    expect(row).toMatchObject({ status: "lost", rewardTier: "failed" });
+
+    // Waiting and sending again returns the stored failure.
+    await app.prisma.raid.update({
+      where: { id: raid.id },
+      data: { startedAt: new Date(Date.now() - playedSeconds(fixture) * 1000) },
+    });
+    const again = await call("POST", `/raids/${raid.id}/finish`, finishBody(fixture));
+    expect(again.json().result.reason).toBe("rejected");
+  });
+
+  it("settles a finish that arrives long after the run would have ended as late", async () => {
+    const fixture = winningFixture();
+    const { call } = await newPlayer();
+    const late = RAIDS.previewSeconds + fixture.expect.endTick / RAIDS.ticksPerSecond;
+    const { raid } = await startFixtureRaid(call, fixture, late + RAIDS.lateSlackSeconds + 1);
+    const res = await call("POST", `/raids/${raid.id}/finish`, finishBody(fixture));
+    expect(res.statusCode).toBe(200);
+    expect(res.json().result).toMatchObject({
+      outcome: "failed",
+      reason: "late",
+      tier: "failed",
+      rewards: { gold: "0", glimmerite: "0" },
+    });
+    expect(res.json().state.resources.glimmerite).toBe("0");
+    const row = await app.prisma.raid.findUniqueOrThrow({ where: { id: raid.id } });
+    expect(row).toMatchObject({ status: "lost", rewardTier: "failed" });
+  });
+
+  it("accepts a finish just inside the late slack", async () => {
+    const fixture = winningFixture();
+    const { call } = await newPlayer();
+    const played = RAIDS.previewSeconds + fixture.expect.endTick / RAIDS.ticksPerSecond;
+    const { raid } = await startFixtureRaid(call, fixture, played + RAIDS.lateSlackSeconds - 2);
+    const res = await call("POST", `/raids/${raid.id}/finish`, finishBody(fixture));
+    expect(res.json().result).toMatchObject({ outcome: "cleared", tier: fixture.expect.tier });
+  });
+
+  it("accepts up to maxInputs inputs", async () => {
+    const { call } = await newPlayer();
+    const { raid } = (await call("POST", "/raids/start")).json();
+    await app.prisma.raid.update({
+      where: { id: raid.id },
+      data: { startedAt: new Date(Date.now() - (RAIDS.raidSeconds - 5) * 1000) },
+    });
+    const inputs = Array.from({ length: RAIDS.maxInputs }, (_, i) => ({ tick: i * 5, action: 1 }));
+    const res = await call("POST", `/raids/${raid.id}/finish`, { inputs, checksums: [] });
+    expect(res.statusCode).toBe(200);
   });
 
   it("pays gold and glimmerite for a winning run, and retrying returns the same result", async () => {
     const fixture = winningFixture();
     const { call } = await newPlayer();
-    const { raid, state: before } = await startFixtureRaid(call, fixture, 120);
+    const { raid, state: before } = await startFixtureRaid(call, fixture, playedSeconds(fixture));
 
     const res = await call("POST", `/raids/${raid.id}/finish`, finishBody(fixture));
     expect(res.statusCode).toBe(200);
@@ -306,7 +367,7 @@ describe("NPC raids", () => {
   it("reports where the client's checksums diverged", async () => {
     const fixture = winningFixture();
     const { call } = await newPlayer();
-    const { raid } = await startFixtureRaid(call, fixture, 120);
+    const { raid } = await startFixtureRaid(call, fixture, playedSeconds(fixture));
     const checksums = [...fixture.expect.checksums];
     checksums[1] = (checksums[1]! + 1) % 2 ** 32;
     const res = await call("POST", `/raids/${raid.id}/finish`, {
@@ -314,13 +375,16 @@ describe("NPC raids", () => {
       checksums,
     });
     expect(res.json().result.checksumMismatchTick).toBe(2 * 60 - 1);
+    // Stored on the raid too, so divergent clients can be found.
+    const row = await app.prisma.raid.findUniqueOrThrow({ where: { id: raid.id } });
+    expect(row.checksumMismatchTick).toBe(2 * 60 - 1);
   });
 
   it("records a failed run as lost, paying nothing", async () => {
     const fixture = loadFixtures().find((f) => f.expect.tier === "failed");
     if (!fixture) throw new Error(`No failing fixture in ${fixturesDir}`);
     const { call } = await newPlayer();
-    const { raid } = await startFixtureRaid(call, fixture, 120);
+    const { raid } = await startFixtureRaid(call, fixture, playedSeconds(fixture));
     const res = await call("POST", `/raids/${raid.id}/finish`, finishBody(fixture));
     expect(res.statusCode).toBe(200);
     const { result, state } = res.json();
@@ -338,7 +402,7 @@ describe("NPC raids", () => {
   it("pays nothing for a raid finished after it expired", async () => {
     const fixture = winningFixture();
     const { call } = await newPlayer();
-    const { raid } = await startFixtureRaid(call, fixture, 200);
+    const { raid } = await startFixtureRaid(call, fixture, playedSeconds(fixture));
     await app.prisma.raid.update({
       where: { id: raid.id },
       data: { expiresAt: new Date(Date.now() - 1000) },
@@ -395,8 +459,16 @@ describe("NPC raids with a stand-in replayer", () => {
   async function newPlayerWithRaid() {
     const { id, call } = await newPlayer();
     const { raid } = (await call("POST", "/raids/start")).json();
+    await backdate(raid.id);
     return { id, call, raid };
   }
+
+  /** Moves a raid's start back by the preview plus the stand-in runs' 1 s, plus a little. */
+  const backdate = (raidId: string) =>
+    app.prisma.raid.update({
+      where: { id: raidId },
+      data: { startedAt: new Date(Date.now() - (RAIDS.previewSeconds + 2) * 1000) },
+    });
 
   const tutorialsCleared = async (id: string) =>
     (await app.prisma.player.findUniqueOrThrow({ where: { id } })).tutorialsCleared;
@@ -415,7 +487,7 @@ describe("NPC raids with a stand-in replayer", () => {
     checksums: [1],
   };
 
-  // 1 s of play, so it is never faster than real time.
+  // 1 s of play; newPlayerWithRaid backdates the raid so it is never faster than real time.
   const clear = (tier: ReplayResult["tier"]): ReplayResult => ({
     outcome: "cleared",
     reason: "exit",
@@ -483,6 +555,7 @@ describe("NPC raids with a stand-in replayer", () => {
       expect(raid.tutorial).toEqual({ step, total: 3 });
       expect(state.raids.tutorial).toEqual({ step, total: 3 });
       expect(await layoutOf(raid.id)).toBe(`tutorial-${step}`);
+      await backdate(raid.id);
       const res = await call("POST", `/raids/${raid.id}/finish`, { inputs: [], checksums: [] });
       expect(res.statusCode).toBe(200);
       expect(res.json().state.raids.tutorial).toEqual(

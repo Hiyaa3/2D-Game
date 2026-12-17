@@ -6,15 +6,24 @@ export const RAIDS = {
   /** Torches regenerate 1 per torchRegenSeconds, up to maxTorches. */
   maxTorches: 5,
   torchRegenSeconds: 45 * 60,
-  /** A raid not finished this long after it starts is a failure. */
-  raidSeconds: 180,
+  /** The client shows the dungeon for this long before the run starts. */
+  previewSeconds: 3,
+  /**
+   * A finish may arrive at most this long after the preview plus the replayed run
+   * (network retries, frame hitches). Later, it's settled as failed ("late"), so a
+   * modified client can't quietly retry the run locally and send only its best try.
+   */
+  lateSlackSeconds: 20,
+  /** A raid not finished this long after it starts is a failure: preview + 90 s run + late slack. */
+  raidSeconds: 3 + 90 + 20,
   /** 90 s at 60 ticks/s: the simulation's time limit. Input ticks are 0..maxTicks−1. */
   maxTicks: 5400,
   ticksPerSecond: 60,
   /** The client sends one checksum every this many ticks. */
   checksumEvery: 60,
-  maxInputs: 256,
-  /** A finish is rejected if the replay is longer than the real time since start plus this. */
+  /** About 11 presses a second over a full 90 s raid. */
+  maxInputs: 1024,
+  /** A finish is settled as failed ("rejected") if preview + replay is longer than the real time since start plus this. */
   finishSlackSeconds: 3,
   /** Version of the shared simulation the snapshots are made for. */
   simVersion: 3,

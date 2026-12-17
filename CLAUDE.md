@@ -46,7 +46,7 @@ cd server
 npm install                   # also generates the Prisma client
 npm run db:migrate            # first time, and after pulling schema changes
 npm run dev                   # API at http://localhost:3000
-npm test                      # 108 tests (needs `npm run sim:build` once, for sim-cli); needs Postgres. Works while `npm run dev` is running
+npm test                      # 112 tests (needs `npm run sim:build` once, for sim-cli); needs Postgres. Works while `npm run dev` is running
 # After pulling a schema change: stop `npm run dev`, then `npm run db:migrate` (it regenerates the
 # Prisma client; on Windows that fails with EPERM while the server holds the engine file)
 npm run typecheck; npm run lint
@@ -75,11 +75,11 @@ Errors always look like `{ "error": { "code": "...", "message": "..." } }`.
 | POST | `/items/upgrade` | Bearer | `{ itemId }` | `{ state }` |
 | POST | `/items/sell` | Bearer | `{ itemId }` | `{ state }` (equipped items can't be sold) |
 | POST | `/raids/start` | Bearer | — | `{ raid: { id, kind, defender: { name, defenseLevel }, tutorial, snapshot, seed, maxHealth, expiresAt, stakes }, state }` (costs 1 torch; NPC dungeons get a handle generated from the seed and `defenseLevel` = trap level; the first 3 raids are tutorials, `tutorial` = `{ step, total }` or `null`; `state.raids.tutorial` is the same) |
-| POST | `/raids/:id/finish` | Bearer | `{ inputs: [{tick, action}], checksums }` (action 1 jump, 2 parry) | `{ result: { defender, outcome, reason, tier, pct, remainingHealth, maxHealth, endTick, rewards, checksumMismatchTick }, state }` (server replays; retry-safe) |
+| POST | `/raids/:id/finish` | Bearer | `{ inputs: [{tick, action}], checksums }` (action 1 jump, 2 parry) | `{ result: { defender, outcome, reason, tier, pct, remainingHealth, maxHealth, endTick, rewards, checksumMismatchTick }, state }` (server replays; retry-safe; at most 1024 inputs. `reason` is `exit`, `health`, `time`, or a failure the server imposed: `expired` (not finished within 113 s of start), `late` (sent over 20 s after the run would have ended) or `rejected` (claims more play time than had passed)) |
 
 Auth header: `Authorization: Bearer <token>`. Tokens last 30 days. On any `401`, call `/auth/guest` again with the same `deviceId` and retry once.
 
-Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (400), `UNKNOWN_UPGRADE` (400), `INSUFFICIENT_FUNDS` (409), `MAX_LEVEL` (409), `NOT_AT_BOSS` (409), `ITEM_EQUIPPED` (409), `ITEM_NOT_FOUND` (404), `NOT_FOUND` (404), `NO_TORCHES` (409), `RAID_ACTIVE` (409), `REPLAY_REJECTED` (409), `RAID_NOT_FOUND` (404), `BUSY` (503), `INTERNAL` (500).
+Error codes the client should handle: `UNAUTHORIZED` (401), `INVALID_REQUEST` (400), `UNKNOWN_UPGRADE` (400), `INSUFFICIENT_FUNDS` (409), `MAX_LEVEL` (409), `NOT_AT_BOSS` (409), `ITEM_EQUIPPED` (409), `ITEM_NOT_FOUND` (404), `NOT_FOUND` (404), `NO_TORCHES` (409), `RAID_ACTIVE` (409), `RAID_NOT_FOUND` (404), `BUSY` (503), `INTERNAL` (500).
 
 `state` also has `hero` (`{ attack, health }`), `combat` (`{ stage, nextStage, status, bossEvery, secondsPerStage, nextClearAt, enemies }`, status `advancing` | `boss` | `stuck`), `slots` (`[{ key, name, type, itemId }]`) and `items` (`[{ id, name, rarity, rarityName, stat, value, level, maxLevel, slot, upgradeCost, canAfford, sellValue, … }]`). Hero, enemy and item stats are JSON numbers (doubles), not strings. See `server/src/services/game.ts` `buildState`.
 

@@ -134,7 +134,7 @@ namespace IdleGame.Api
     {
         /// "cleared" or "failed"
         public string outcome;
-        /// "exit", "health", "time" or "expired" (then remainingHealth and endTick are null)
+        /// "exit", "health", "time", or a server failure: "expired" (remainingHealth and endTick null), "late" or "rejected" (remainingHealth null)
         public string reason;
         /// "full", "clear", "scraped" or "failed"
         public string tier;

@@ -8,7 +8,7 @@ namespace IdleGame.Raids
     public sealed class RaidRecorder
     {
         /// The server rejects finishes with more inputs than this (server/src/config/raids.ts maxInputs).
-        public const int MaxInputs = 256;
+        public const int MaxInputs = 1024; // matches the server's RAIDS.maxInputs
 
         public readonly Raid Raid;
         readonly List<InputEvent> inputs = new List<InputEvent>(64);

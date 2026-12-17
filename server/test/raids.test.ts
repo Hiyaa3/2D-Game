@@ -12,6 +12,7 @@ import {
   checksumMismatchTick,
   defenderName,
   fasterThanRealTime,
+  tooSlow,
   nextTorchAt,
   npcStakes,
   raiderMaxHealth,
@@ -124,10 +125,20 @@ describe("checksums and input checks", () => {
 
   it("rejects replays longer than real time plus slack", () => {
     const slack = RAIDS.finishSlackSeconds;
-    // 600 ticks = 10 s of play.
-    expect(fasterThanRealTime(600, t0, at(10 - slack))).toBe(false);
-    expect(fasterThanRealTime(600, t0, at(10 - slack - 0.001))).toBe(true);
+    // 600 ticks = 10 s of play, after the preview.
+    const played = RAIDS.previewSeconds + 10;
+    expect(fasterThanRealTime(600, t0, at(played - slack))).toBe(false);
+    expect(fasterThanRealTime(600, t0, at(played - slack - 0.001))).toBe(true);
     expect(fasterThanRealTime(600, t0, at(60))).toBe(false);
+  });
+
+  it("flags finishes that arrive long after the run would have ended", () => {
+    const played = RAIDS.previewSeconds + 10;
+    expect(tooSlow(600, t0, at(played))).toBe(false);
+    expect(tooSlow(600, t0, at(played + RAIDS.lateSlackSeconds))).toBe(false);
+    expect(tooSlow(600, t0, at(played + RAIDS.lateSlackSeconds + 0.001))).toBe(true);
+    // A full-length run arriving at expiry is never late before it expires.
+    expect(tooSlow(RAIDS.maxTicks, t0, at(RAIDS.raidSeconds))).toBe(false);
   });
 
   it("clamps max health to [1, 10,000,000]", () => {

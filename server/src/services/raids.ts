@@ -95,9 +95,20 @@ export function strictlyIncreasing(ticks: number[]): boolean {
 
 /** True if the replay claims more game time than real time since start allows. */
 export function fasterThanRealTime(endTick: number, startedAt: Date, now: Date): boolean {
-  const replayMs = (endTick * 1000) / RAIDS.ticksPerSecond;
-  return replayMs > now.getTime() - startedAt.getTime() + RAIDS.finishSlackSeconds * 1000;
+  return playedMs(endTick) > now.getTime() - startedAt.getTime() + RAIDS.finishSlackSeconds * 1000;
 }
+
+/**
+ * True when the finish arrived more than `lateSlackSeconds` after the preview plus
+ * the replayed run would have ended: the run wasn't played once in real time.
+ */
+export function tooSlow(endTick: number, startedAt: Date, now: Date): boolean {
+  return now.getTime() - startedAt.getTime() > playedMs(endTick) + RAIDS.lateSlackSeconds * 1000;
+}
+
+/** Real time a run of `endTick` ticks takes on the client, preview included. */
+const playedMs = (endTick: number) =>
+  RAIDS.previewSeconds * 1000 + (endTick * 1000) / RAIDS.ticksPerSecond;
 
 /** The simulation rejects a max health above this. */
 export const MAX_RAIDER_HEALTH = 10_000_000;

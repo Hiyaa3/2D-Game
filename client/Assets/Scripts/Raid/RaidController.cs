@@ -37,8 +37,10 @@ namespace IdleGame.Raids
             Application.targetFrameRate = 60;
             hud.BackClicked += Back;
             hud.RetryClicked += () => { if (phase == Phase.Done && finishBody != null) _ = SendFinish(); };
-            // Automatic finish retries stop at the raid's 3-minute expiry (counted locally from now).
-            retryUntil = Time.realtimeSinceStartup + 180f;
+            // Automatic finish retries stop at the raid's expiry (113 s on the server; counted locally from now).
+            // A finish that arrives over 20 s after the run ended is settled as "late", but the server still
+            // returns that result, so retrying until expiry is what shows the player the outcome.
+            retryUntil = Time.realtimeSinceStartup + 115f;
 
             started = RaidSession.Raid;
             api = RaidSession.Api;
@@ -88,7 +90,7 @@ namespace IdleGame.Raids
             accumulator = 0f;
             dropNextFrame = true;
             if (phase == Phase.Preview || phase == Phase.Running)
-                hud.ShowWarning("Raid paused. It still has to finish within 3 minutes of starting, or it counts as failed.");
+                hud.ShowWarning("Raid paused. Raids are timed by the server: a pause of more than about 15 seconds fails the raid.");
         }
 
         void Update()

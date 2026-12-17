@@ -98,7 +98,7 @@ model Raid {
   stakes          Json
   startedAt       DateTime @default(now())
   expiresAt       DateTime
-  /// active | won | lost | expired
+  /// active | won | lost | expired (lost includes runs settled as "late" or "rejected")
   status          String
   inputs          Json?
   checksums       Json?
@@ -106,7 +106,11 @@ model Raid {
   remainingHealth Int?
   rewardTier      String?
   result          Json?
+  /// First checkpoint where the client's checksum disagreed with the replay (null: they agreed).
+  /// Indexed so drifting devices and tampered clients can be found.
+  checksumMismatchTick Int?
   attacker        Player   @relation(fields: [attackerId], references: [id], onDelete: Cascade)
 
   @@index([attackerId, status])
+  @@index([checksumMismatchTick])
 }

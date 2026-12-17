@@ -107,11 +107,11 @@ The server enforces these rules; the client shows them as hints.
   - Jump buffer: a tap up to 4 ticks before landing still counts.
   - Coyote time: you can still jump for 4 ticks after running off a ledge.
 - **Parry** (right half of the screen). **High risk, high reward:**
-  - **Commit:** pressing parry plants the raider in a parry stance for **12 ticks (200 ms)**. **You can't jump during the stance.**
+  - **Commit:** pressing parry plants the raider in a parry stance for **8 ticks (about 133 ms)** (owner decision in slice 6.2; was 12). **You can't jump during the stance.**
   - **Success:** a parryable projectile that overlaps the raider during the stance is destroyed, with no damage.
   - **Perfect parry:** contact in the **last 4 ticks** of the stance deflects the shot back and **stuns that trap for 2 s**. Feedback: 4 ticks of hit-stop, a flash and a sound.
   - **Failure:**
-    - A **mistimed** parry leaves **20 ticks of recovery**: no jump, no parry, and full exposure.
+    - A **mistimed** parry leaves **20 ticks of recovery**: no jump, no parry, and full exposure. The raider keeps running during recovery (it isn't planted).
     - Any projectile that reaches the raider during recovery, or while parry is on cooldown, **hits for full damage**.
     - Parrying a projectile that **can't be parried** goes through and hits for full damage.
     - You've committed, so there's no escape by jumping.
@@ -310,14 +310,18 @@ Write the simulation **once in C#** as a plain library (`shared/RaidSim/`, netst
    - **moves the full possible stake into escrow** (`Raid.escrow`);
    - snapshots the dungeon (rooms, traps with levels and damage, start, exit) and the raider's **max health**, and creates a `seed`.
 
-   It returns `raidId`, the snapshot, the seed, the stakes, and `expiresAt` (start + 3 min).
+   It returns `raidId`, the snapshot, the seed, the stakes, and `expiresAt` (start + 113 s: the 3 s preview, the 90 s run and 20 s of slack).
    - **One active raid per attacker**, enforced by a partial unique index.
    - Defenders aren't exclusive: several players can raid the same dungeon at once, and escrow keeps that safe.
 4. The client plays locally and records `inputs`, plus a checksum every 60 ticks.
 5. `POST /raids/:id/finish { inputs, checksums }`:
-   - Inputs are validated: at most 256 entries, ticks strictly increasing and at most 5400 (90 s), at most one action per tick.
+   - Inputs are validated: at most 1024 entries, ticks strictly increasing and at most 5400 (90 s), at most one action per tick.
    - The **replay runs before any locks** are taken, since it's a pure function of the snapshot and inputs. The server's outcome, remaining health and end tick are official; any values the client claims are ignored.
-   - A finish is rejected if the replayed time is longer than the real time since start plus some slack.
+   - Timing checks, against the real time since start (`config/raids.ts`):
+     - **rejected:** the preview plus the replayed run is longer than that time plus 3 s (the run can't have been played).
+     - **late:** the finish arrives more than 20 s after the preview plus the replayed run would have ended. This stops a modified client from retrying the run locally and sending only its best try. A long pause in the app fails the raid this way.
+     - Either one settles the raid as **failed** (reason `rejected` or `late`, no rewards), so it can't be tried again with other inputs.
+   - The first checkpoint where the client's checksum disagreed with the replay is stored on the raid (`checksumMismatchTick`, indexed) and logged, so divergent devices and tampered clients can be found.
    - Then, under the locks: the attacker receives **escrow × reward multiplier** (§3.2), and the rest goes back to the defender's storage.
    - Cave-in, ratings, Renown, counts and logs are updated.
    - **Retrying is safe:** if the raid is no longer active, the stored result is returned unchanged.
@@ -387,7 +391,7 @@ Raid           id, attackerId, defenderId, kind (pvp|npc|ghost|backtrack|validat
                snapshot (JSON: resolved rooms, traps with level and damage, start, exit),
                raiderMaxHealth, seed, simVersion, configHash, escrow (BigInt), stakes (JSON),
                startedAt, expiresAt, status (active|won|lost|expired),
-               inputs (JSON), checksums (JSON), endTick, remainingHealth, rewardTier, result (JSON)
+               inputs (JSON), checksums (JSON), endTick, remainingHealth, rewardTier, result (JSON), checksumMismatchTick
                UNIQUE (attackerId) WHERE status = 'active'
 RaidOffer      id, attackerId, defenderId, createdAt, used
 RenownWeek     playerId, weekStart, renown, tier, prizeClaimedAt      @@id([playerId, weekStart])
@@ -417,7 +421,7 @@ Indexes        Player(dungeonNumber, lastActiveAt), Player(shieldUntil), Dungeon
 | GET | `/rankings/week` | My Renown and tier, the tier leaderboard, and time until reset |
 | POST | `/rankings/claim` | Claim last week's prize |
 
-New error codes: `NO_TORCHES`, `RAID_ACTIVE`, `RAID_EXPIRED`, `OFFER_INVALID`, `INVALID_PLACEMENT`, `NOT_VALIDATED`, `CHECKPOINT_NOT_MET`, `PRIZE_UNAVAILABLE`, `CLIENT_OUTDATED`, `REPLAY_REJECTED`.
+New error codes: `NO_TORCHES`, `RAID_ACTIVE`, `RAID_EXPIRED`, `OFFER_INVALID`, `INVALID_PLACEMENT`, `NOT_VALIDATED`, `CHECKPOINT_NOT_MET`, `PRIZE_UNAVAILABLE`, `CLIENT_OUTDATED`. (`REPLAY_REJECTED` was dropped: bad timing settles the raid as failed instead.)
 
 ---
 

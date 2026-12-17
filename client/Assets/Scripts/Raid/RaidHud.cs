@@ -173,6 +173,8 @@ namespace IdleGame.Raids
             "health" => "Out of health",
             "time" => "Out of time",
             "expired" => "Expired before it was finished",
+            "late" => "Took too long (paused or lost connection)",
+            "rejected" => "The run couldn't be verified",
             _ => "",
         };
     }

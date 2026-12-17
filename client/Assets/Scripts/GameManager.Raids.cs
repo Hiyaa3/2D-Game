@@ -63,7 +63,7 @@ namespace IdleGame
         void UpdateRaids()
         {
             if (state?.raids == null) return;
-            // An unfinished raid (e.g. the app was closed mid-raid) settles on the server within 3 minutes.
+            // An unfinished raid (e.g. the app was closed mid-raid) settles on the server within 2 minutes.
             if (!string.IsNullOrEmpty(state.raids.activeRaidId) && !busy && Time.realtimeSinceStartup >= nextActivePollAt)
             {
                 nextActivePollAt = Time.realtimeSinceStartup + ActiveRaidPollSeconds;

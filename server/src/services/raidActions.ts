@@ -18,6 +18,7 @@ import {
   buildState,
   defenderOf,
   equippedOf,
+  failedRaidResult,
   getState,
   lockAndSettle,
   type GameState,
@@ -33,6 +34,7 @@ import {
   spendTorch,
   strictlyIncreasing,
   tierFor,
+  tooSlow,
   type RaidRewards,
 } from "./raids.js";
 import {
@@ -128,7 +130,7 @@ export async function startRaid(prisma: PrismaClient, playerId: string, now = ne
 }
 
 export interface FinishOptions {
-  /** When the request arrived; decides expiry and the faster-than-real-time check. */
+  /** When the request arrived; decides expiry and the timing checks. */
   now?: Date;
   replay?: Replayer;
   log?: { warn: (obj: object, msg: string) => void };
@@ -193,12 +195,25 @@ export async function finishRaid(
           },
           replay,
         );
-  if (run && fasterThanRealTime(run.replay.endTick, raid.startedAt, now)) {
-    throw new ApiError(
-      409,
-      "REPLAY_REJECTED",
-      "That run took longer than the time since the raid started",
+  // A run that claims more play time than has passed can't be real; one that arrives
+  // long after it would have ended wasn't played once in real time (a modified client
+  // may have retried it locally). Both settle as failed, so the raid can't be tried again.
+  const rejection: "rejected" | "late" | null = !run
+    ? null
+    : fasterThanRealTime(run.replay.endTick, raid.startedAt, now)
+      ? "rejected"
+      : tooSlow(run.replay.endTick, raid.startedAt, now)
+        ? "late"
+        : null;
+  const mismatch = run ? checksumMismatchTick(run.body.checksums, run.replay.checksums) : null;
+  if (rejection) {
+    log?.warn(
+      { raidId, playerId, rejection, endTick: run!.replay.endTick, startedAt: raid.startedAt, now },
+      "raid finish rejected by timing",
     );
+  }
+  if (mismatch !== null) {
+    log?.warn({ raidId, playerId, checksumMismatchTick: mismatch }, "raid checksums diverged");
   }
 
   return prisma.$transaction(async (tx) => {
@@ -212,6 +227,30 @@ export async function finishRaid(
     }
 
     const official = run.replay;
+    if (rejection) {
+      const result = failedRaidResult(
+        current.raiderMaxHealth,
+        defenderOf(current),
+        rejection,
+        official.endTick,
+        mismatch,
+      );
+      await tx.raid.update({
+        where: { id: raidId },
+        data: {
+          status: "lost",
+          inputs: run.body.inputs.map((i) => ({ tick: i.tick, action: i.action })),
+          checksums: run.body.checksums,
+          endTick: official.endTick,
+          rewardTier: "failed",
+          checksumMismatchTick: mismatch,
+          result,
+        },
+      });
+      snap.activeRaidId = null;
+      return { result, state: buildState(snap, settledAt) };
+    }
+
     // Derive the tier ourselves rather than trusting the helper's label.
     const tier = tierFor(official.outcome, official.pct, official.remainingHealth);
     if (tier !== official.tier) {
@@ -245,7 +284,7 @@ export async function finishRaid(
       maxHealth: official.maxHealth,
       endTick: official.endTick,
       rewards: stakesJson(rewards),
-      checksumMismatchTick: checksumMismatchTick(run.body.checksums, official.checksums),
+      checksumMismatchTick: mismatch,
     };
     await tx.raid.update({
       where: { id: raidId },
@@ -256,6 +295,7 @@ export async function finishRaid(
         endTick: official.endTick,
         remainingHealth: official.remainingHealth,
         rewardTier: tier,
+        checksumMismatchTick: mismatch,
         result,
       },
     });
